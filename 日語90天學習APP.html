@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="日語90天">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>日語90天成長計劃</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;--card:#1c2128;--card2:#2d333b;
+  --p:#e05252;--p2:#f87171;--p3:#fca5a5;
+  --g:#10b981;--g2:#34d399;--g3:#6ee7b7;
+  --a:#f59e0b;--a2:#fcd34d;
+  --r:#ef4444;--r2:#fca5a5;
+  --b:#3b82f6;--b2:#93c5fd;
+  --t:#f0f0ff;--t2:#a0a0c0;--t3:#505070;
+  --border:rgba(224,82,82,0.18);
+  --rad:16px;--rad-sm:10px;--rad-xs:6px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:'Nunito','Noto Sans TC','Noto Sans JP',sans-serif;font-size:16px}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative}
+
+.nav{display:flex;background:var(--bg2);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0);flex-shrink:0;position:relative;z-index:20}
+.nav-btn{flex:1;padding:10px 2px 8px;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .2s}
+.nav-btn .ni{font-size:22px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.nav-btn .nl{font-size:10px;font-weight:800;color:var(--t3);font-family:'Noto Sans TC',sans-serif;transition:color .2s;letter-spacing:.3px}
+.nav-btn.active .nl{color:var(--p2)}
+.nav-btn.active .ni{transform:translateY(-3px) scale(1.15)}
+
+.view{display:none;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.view.active{display:block}
+.view::-webkit-scrollbar{width:2px}
+.view::-webkit-scrollbar-thumb{background:var(--border)}
+
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;animation:confettiFall 1.2s ease-in forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+.home-bg{background:linear-gradient(145deg,#0d1117 0%,#2a1020 50%,#0d1117 100%)}
+.home-header{padding:56px 20px 0}
+.greeting{font-size:14px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.home-title{font-size:26px;font-weight:900;margin-top:4px;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+.streak-card{margin:18px 16px 0;padding:16px 18px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:var(--rad);display:flex;align-items:center;gap:14px}
+.streak-fire{font-size:36px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.streak-text .sn{font-size:24px;font-weight:900;color:var(--a2)}
+.streak-text .sl{font-size:13px;color:var(--a);font-family:'Noto Sans TC',sans-serif}
+.streak-right{margin-left:auto;text-align:right}
+.streak-right .day-n{font-size:20px;font-weight:900;color:var(--t)}
+.streak-right .day-l{font-size:12px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+
+.today-prog-card{margin:14px 16px 0;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:16px 18px}
+.prog-title{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:12px;font-family:'Noto Sans TC',sans-serif}
+.prog-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.prog-row:last-child{margin-bottom:0}
+.prog-label{font-size:13px;color:var(--t2);width:55px;font-family:'Noto Sans TC',sans-serif;flex-shrink:0}
+.prog-bar{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.pf-green{background:linear-gradient(90deg,var(--g),var(--g2))}
+.pf-red{background:linear-gradient(90deg,var(--p),var(--p2))}
+.pf-blue{background:linear-gradient(90deg,var(--b),var(--b2))}
+.prog-val{font-size:12px;font-weight:800;width:32px;text-align:right}
+
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
+.today-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:16px 14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.today-card:active{transform:scale(0.97);background:var(--card2)}
+.today-card.done-card{border-color:rgba(16,185,129,0.4)}
+.today-card .tc-done-badge{position:absolute;top:8px;right:8px;font-size:16px}
+.today-card .tc-icon{font-size:30px;margin-bottom:8px}
+.today-card .tc-title{font-size:15px;font-weight:800;font-family:'Noto Sans TC',sans-serif}
+.today-card .tc-sub{font-size:12px;color:var(--t3);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+.today-card .tc-bar{margin-top:10px;height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.today-card .tc-bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--p),var(--p2))}
+
+.recommend-section{margin:14px 16px 0}
+.sec-label{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.recommend-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.recommend-scroll::-webkit-scrollbar{display:none}
+.rec-card{flex-shrink:0;width:150px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:14px;cursor:pointer;transition:all .15s}
+.rec-card:active{background:var(--card2);transform:scale(0.97)}
+.rec-card .rc-jp{font-size:16px;font-weight:800;color:var(--p2);font-family:'Noto Sans JP',sans-serif}
+.rec-card .rc-read{font-size:11px;color:var(--t3);margin-top:2px;font-family:'Noto Sans JP',sans-serif}
+.rec-card .rc-zh{font-size:12px;color:var(--t2);margin-top:4px;font-family:'Noto Sans TC',sans-serif}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 16px 90px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:14px 8px;text-align:center}
+.stat-num{font-size:26px;font-weight:900}
+.stat-lbl{font-size:11px;color:var(--t3);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+
+.list-header{padding:56px 16px 14px;position:sticky;top:0;background:var(--bg);z-index:10;border-bottom:1px solid var(--border)}
+.list-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.list-title{font-size:20px;font-weight:900}
+.list-count{font-size:13px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.search-wrap{position:relative}
+.search-wrap input{width:100%;padding:12px 16px 12px 40px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);color:var(--t);font-size:15px;font-family:inherit;outline:none;transition:border-color .2s}
+.search-wrap input:focus{border-color:var(--p)}
+.search-wrap input::placeholder{color:var(--t3)}
+.si{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--t3)}
+
+.item-list{padding:10px 14px 90px}
+.list-info{padding:6px 16px 0;font-size:12px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+
+.w-card,.p-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:15px 16px;margin-bottom:8px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.w-card::before,.p-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--p),var(--p2));border-radius:3px 0 0 3px}
+.w-card.is-learned::before{background:linear-gradient(180deg,var(--g),var(--g2))}
+.w-card:active,.p-card:active{background:var(--card2)}
+.w-card.srs-due{border-color:rgba(245,158,11,0.4)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start}
+.card-jp{font-size:18px;font-weight:800;letter-spacing:-.3px;flex:1;line-height:1.3;font-family:'Noto Sans JP',sans-serif}
+.card-read{font-size:13px;color:var(--p2);margin-top:2px;font-family:'Noto Sans JP',sans-serif}
+.card-zh{font-size:14px;color:var(--t2);margin-top:4px;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
+.card-pos{display:inline-block;font-size:10px;padding:3px 8px;border-radius:10px;margin-top:6px;background:rgba(224,82,82,0.15);color:var(--p3)}
+.card-btns{display:flex;gap:6px;flex-shrink:0;margin-left:10px;margin-top:2px}
+.cbt{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,0.06);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .15s}
+.cbt:active{transform:scale(0.85)}
+.cbt.fav-on{color:var(--a);background:rgba(245,158,11,0.15)}
+.cbt.learn-on{color:var(--g2);background:rgba(16,185,129,0.15)}
+.card-ex{margin-top:10px;padding:10px 12px;background:rgba(0,0,0,0.22);border-radius:var(--rad-xs);border-left:2px solid var(--p);display:none}
+.expanded .card-ex{display:block}
+.card-ex .ex-jp{font-size:14px;color:var(--t2);line-height:1.7;font-family:'Noto Sans JP',sans-serif}
+.card-ex .ex-zh{font-size:13px;color:var(--t3);margin-top:4px;font-family:'Noto Sans TC',sans-serif}
+.srs-label{font-size:10px;color:var(--a2);position:absolute;top:8px;right:8px;background:rgba(245,158,11,0.15);padding:2px 7px;border-radius:10px}
+
+.flip-wrap{padding:16px 16px 90px}
+.flip-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.flip-tabs{display:flex;gap:6px}
+.ftab{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:700;cursor:pointer;color:var(--t3);transition:all .15s;font-family:'Noto Sans TC',sans-serif}
+.ftab.active{background:var(--p);border-color:var(--p);color:#fff}
+.flip-prog{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.fpb{flex:1;height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+.fpbf{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .4s}
+.fpc{font-size:13px;color:var(--t3);font-weight:700;white-space:nowrap}
+.flip-scene{perspective:1200px;height:260px;margin-bottom:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.flip-inner.flipped{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.flip-b{transform:rotateY(180deg);background:linear-gradient(145deg,#2a1020,#351530);border-color:rgba(224,82,82,0.4)}
+.f-hint{font-size:12px;color:var(--t3);margin-bottom:14px;font-family:'Noto Sans TC',sans-serif}
+.f-zh{font-size:28px;font-weight:800;color:var(--t);text-align:center;font-family:'Noto Sans TC',sans-serif;line-height:1.4}
+.f-jp{font-size:26px;font-weight:900;color:var(--p2);text-align:center;font-family:'Noto Sans JP',sans-serif;line-height:1.3}
+.f-read{font-size:16px;color:var(--t2);margin-top:4px;font-family:'Noto Sans JP',sans-serif}
+.f-pos{font-size:12px;color:var(--t3);margin-top:8px}
+.f-ex{font-size:13px;color:var(--t2);text-align:center;margin-top:12px;line-height:1.7;padding:0 6px;font-family:'Noto Sans JP',sans-serif}
+.f-speak-btn{margin-top:14px;padding:6px 18px;background:rgba(224,82,82,0.15);border:1px solid rgba(224,82,82,0.3);border-radius:20px;font-size:13px;color:var(--p2);cursor:pointer}
+.flip-rate{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.frbtn{padding:13px 6px;border-radius:var(--rad-xs);border:1px solid;font-size:14px;font-weight:700;cursor:pointer;text-align:center;font-family:'Noto Sans TC',sans-serif;transition:all .15s}
+.frbtn:active{transform:scale(0.95)}
+.fr-hard{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.35);color:var(--r2)}
+.fr-ok{background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.35);color:var(--b2)}
+.fr-easy{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.35);color:var(--g3)}
+.flip-shuffle{width:100%;padding:13px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.flip-session-end{text-align:center;padding:28px 0}
+.flip-session-end .fse-icon{font-size:52px;margin-bottom:10px}
+.flip-session-end .fse-title{font-size:20px;font-weight:900;color:var(--p2);font-family:'Noto Sans TC',sans-serif;margin-bottom:5px}
+.flip-session-end .fse-sub{font-size:14px;color:var(--t2);font-family:'Noto Sans TC',sans-serif}
+
+/* TRIPLE CHOICE */
+.triple-wrap{padding:16px 16px 90px}
+.triple-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.triple-mode-tabs{display:flex;gap:6px}
+.tmt{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:700;cursor:pointer;color:var(--t3);transition:all .15s;font-family:'Noto Sans TC',sans-serif}
+.tmt.active{background:var(--p);border-color:var(--p);color:#fff}
+.triple-prog{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.tpb{flex:1;height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+.tpbf{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .4s}
+.tpc{font-size:13px;color:var(--t3);font-weight:700;white-space:nowrap}
+.tsc{padding:5px 12px;background:rgba(16,185,129,0.15);border-radius:10px;font-size:12px;color:var(--g2);font-weight:700}
+.triple-prompt{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:24px;margin-bottom:16px;text-align:center}
+.triple-prompt .tp-label{font-size:11px;color:var(--t3);letter-spacing:1.5px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.triple-prompt .tp-word{font-size:28px;font-weight:900;color:var(--t);line-height:1.4}
+.triple-prompt .tp-read{font-size:16px;color:var(--p2);margin-top:4px;font-family:'Noto Sans JP',sans-serif}
+.triple-prompt .tp-speak{margin-top:12px;display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--p2);background:none;border:none;cursor:pointer;padding:0}
+.triple-choices{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.triple-btn{padding:18px 16px;border:2px solid var(--border);border-radius:var(--rad);background:var(--card);font-size:16px;font-weight:700;cursor:pointer;color:var(--t);text-align:center;transition:all .2s;font-family:'Noto Sans TC','Noto Sans JP',sans-serif;line-height:1.4}
+.triple-btn:active{transform:scale(0.97)}
+.triple-btn.correct{background:rgba(16,185,129,0.18);border-color:var(--g);color:var(--g3)}
+.triple-btn.wrong{background:rgba(239,68,68,0.12);border-color:var(--r);color:var(--r2)}
+.triple-btn.reveal{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.35);color:var(--g3);opacity:.7}
+.triple-next{width:100%;padding:14px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:15px;font-weight:900;cursor:pointer;display:none;box-shadow:0 6px 24px rgba(224,82,82,0.35);font-family:'Noto Sans TC',sans-serif}
+.triple-result{text-align:center;padding:28px 0}
+.triple-result .tr-emoji{font-size:56px;margin-bottom:10px}
+.triple-result .tr-title{font-size:20px;font-weight:900;color:var(--p2);font-family:'Noto Sans TC',sans-serif;margin-bottom:5px}
+.triple-result .tr-score{font-size:48px;font-weight:900;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.triple-result .tr-sub{font-size:14px;color:var(--t2);margin:6px 0 20px;font-family:'Noto Sans TC',sans-serif}
+.triple-retry{padding:14px 40px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:15px;font-weight:900;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+
+/* QUIZ */
+.quiz-setup{padding:18px 16px 90px}
+.qs-sec{margin-bottom:20px}
+.qs-title{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.qs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo{padding:13px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:14px;cursor:pointer;color:var(--t2);text-align:center;transition:all .15s;font-family:'Noto Sans TC',sans-serif;font-weight:700}
+.qo.active{border-color:var(--p);background:rgba(224,82,82,0.15);color:var(--p2)}
+.start-btn{width:100%;padding:16px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 8px 32px rgba(224,82,82,0.4);transition:opacity .15s;font-family:'Noto Sans TC',sans-serif}
+.start-btn:active{opacity:.85}
+.quiz-active{padding:16px 16px 90px}
+.qa-prog{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.qpb{flex:1;height:5px;background:var(--card2);border-radius:3px;overflow:hidden}
+.qpbf{height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .4s}
+.qpn{font-size:12px;color:var(--t3);font-weight:700;white-space:nowrap}
+.qsc{padding:5px 12px;background:rgba(16,185,129,0.15);border-radius:10px;font-size:12px;color:var(--g2);font-weight:700}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:20px;margin-bottom:14px}
+.qlbl{font-size:10px;color:var(--p3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;font-weight:700}
+.qtext{font-size:18px;font-weight:800;color:var(--t);line-height:1.5}
+.qtext.sentence{font-size:15px;font-weight:400;color:var(--t2);line-height:1.8;font-family:'Noto Sans JP',sans-serif}
+.q-blank{display:inline-block;min-width:80px;border-bottom:2px solid var(--p);padding:0 5px;color:var(--p2);font-weight:700;font-style:normal}
+.q-speak{margin-top:12px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--p2);background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mco{padding:14px 8px;border:1px solid var(--border);border-radius:var(--rad-xs);background:var(--card);font-size:14px;cursor:pointer;color:var(--t);text-align:center;transition:all .18s;font-family:'Noto Sans TC','Noto Sans JP',sans-serif;font-weight:600;line-height:1.4}
+.mco.correct{background:rgba(16,185,129,0.18);border-color:var(--g);color:var(--g3)}
+.mco.wrong{background:rgba(239,68,68,0.12);border-color:var(--r);color:var(--r2)}
+.mco.reveal{background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.35);color:var(--g3);opacity:.65}
+.fill-in{width:100%;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t);font-size:17px;margin-bottom:10px;outline:none;font-family:'Noto Sans JP','Nunito',sans-serif;transition:border-color .2s}
+.fill-in:focus{border-color:var(--p)}
+.fill-in.correct{border-color:var(--g);background:rgba(16,185,129,0.07)}
+.fill-in.wrong{border-color:var(--r);background:rgba(239,68,68,0.07)}
+.confirm-btn{width:100%;padding:13px;background:var(--card2);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.feedback{padding:12px 16px;border-radius:var(--rad-xs);font-size:14px;margin-bottom:12px;display:none;font-family:'Noto Sans TC',sans-serif;font-weight:700}
+.feedback.correct{background:rgba(16,185,129,0.12);color:var(--g2);border:1px solid rgba(16,185,129,0.3)}
+.feedback.wrong{background:rgba(239,68,68,0.1);color:var(--r2);border:1px solid rgba(239,68,68,0.3)}
+.next-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad-xs);font-size:15px;font-weight:900;cursor:pointer;display:none;box-shadow:0 4px 18px rgba(224,82,82,0.35);font-family:'Noto Sans TC',sans-serif}
+.hint-btn{font-size:12px;color:var(--t3);background:none;border:none;cursor:pointer;padding:3px 0;margin-bottom:8px;display:block;font-family:'Noto Sans TC',sans-serif}
+.result-wrap{padding:32px 16px 90px;text-align:center}
+.r-emoji{font-size:64px;margin-bottom:14px}
+.r-grade{font-size:18px;font-weight:800;color:var(--p2);margin-bottom:5px;font-family:'Noto Sans TC',sans-serif}
+.r-score{font-size:58px;font-weight:900;background:linear-gradient(135deg,var(--p2),var(--p3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.r-sub{font-size:14px;color:var(--t2);margin-bottom:26px;font-family:'Noto Sans TC',sans-serif}
+.retry-btn{padding:14px 40px;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:none;border-radius:var(--rad);font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 8px 28px rgba(224,82,82,0.4);font-family:'Noto Sans TC',sans-serif}
+.wrong-sec{text-align:left;margin-top:24px}
+.wrong-sec h3{font-size:13px;color:var(--t3);margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+
+.plan-header{padding:56px 16px 18px;background:linear-gradient(180deg,var(--bg2),transparent)}
+.plan-title{font-size:22px;font-weight:900;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.plan-sub{font-size:13px;color:var(--t2);margin-top:4px;font-family:'Noto Sans TC',sans-serif}
+.big-prog-card{margin:0 16px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad);padding:16px}
+.bpl{display:flex;justify-content:space-between;margin-bottom:8px}
+.bpl span{font-size:12px;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.bpl strong{font-size:12px;color:var(--a2)}
+.big-bar{height:12px;background:var(--bg3);border-radius:6px;overflow:hidden;margin-bottom:12px}
+.big-bar-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--a2));border-radius:6px;transition:width 1s}
+.plan-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pstat{text-align:center}
+.pstat .psn{font-size:22px;font-weight:900}
+.pstat .psl{font-size:10px;color:var(--t3);font-family:'Noto Sans TC',sans-serif;margin-top:2px}
+.checkin-btn{margin:0 16px 14px;width:calc(100% - 32px);padding:16px;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;border:none;border-radius:var(--rad);font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 6px 24px rgba(16,185,129,0.35);font-family:'Noto Sans TC',sans-serif;transition:all .2s}
+.checkin-btn.done{background:var(--card2);color:var(--t3);box-shadow:none}
+.phase-list{padding:0 16px}
+.phase-block{margin-bottom:12px;border-radius:var(--rad);overflow:hidden}
+.phase-hdr{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all .15s}
+.ph1{background:rgba(224,82,82,0.12);border:1px solid rgba(224,82,82,0.28)}
+.ph2{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.22)}
+.ph3{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.22)}
+.ph-name{font-size:14px;font-weight:800}
+.ph-days{font-size:11px;color:var(--t3);margin-top:2px;font-family:'Noto Sans TC',sans-serif}
+.phase-body{background:var(--card);border:1px solid var(--border);border-top:none;padding:14px 16px;display:none}
+.phase-body.open{display:block}
+.wrow{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.wdot{width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.wdot.done{background:var(--g);color:#fff}
+.wdot.cur{background:var(--p);color:#fff}
+.wdot.fut{background:var(--bg3);color:var(--t3)}
+.wcontent .wt{font-size:13px;font-weight:700;font-family:'Noto Sans TC',sans-serif}
+.wcontent .wd{font-size:12px;color:var(--t2);margin-top:3px;line-height:1.5;font-family:'Noto Sans TC',sans-serif}
+.cal-wrap{margin:14px 16px 90px}
+.cal-title{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:1px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.cal-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cdot{aspect-ratio:1;border-radius:3px;background:var(--bg3);transition:background .3s;cursor:default}
+.cdot.done{background:var(--g)}
+.cdot.today{background:var(--p);box-shadow:0 0 6px rgba(224,82,82,0.6)}
+.cdot.missed{background:rgba(239,68,68,0.25)}
+
+.fav-header{padding:56px 16px 16px;border-bottom:1px solid var(--border)}
+.fav-title{font-size:22px;font-weight:900}
+.fav-tabs{display:flex;gap:8px;margin-top:12px}
+.fav-tab{padding:7px 20px;border-radius:20px;border:1px solid var(--border);background:var(--card);font-size:13px;font-weight:700;cursor:pointer;color:var(--t3);transition:all .15s;font-family:'Noto Sans TC',sans-serif}
+.fav-tab.active{background:var(--a);border-color:var(--a);color:#000}
+.fav-list{padding:12px 14px 90px}
+.fav-empty{padding:64px 20px;text-align:center;color:var(--t3);font-family:'Noto Sans TC',sans-serif}
+.fav-empty .fe-icon{font-size:52px;margin-bottom:14px}
+
+.settings-header{padding:56px 16px 16px;border-bottom:1px solid var(--border)}
+.settings-title{font-size:22px;font-weight:900}
+.settings-body{padding:16px 16px 90px}
+.sg{margin-bottom:22px}
+.sg-title{font-size:11px;font-weight:800;color:var(--t3);letter-spacing:1.5px;margin-bottom:10px;font-family:'Noto Sans TC',sans-serif}
+.srow{background:var(--card);border:1px solid var(--border);border-radius:var(--rad-sm);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.srow-left .slabel{font-size:15px;font-weight:700;font-family:'Noto Sans TC',sans-serif}
+.srow-left .ssub{font-size:12px;color:var(--t3);margin-top:3px;font-family:'Noto Sans TC',sans-serif}
+.toggle{width:48px;height:26px;background:var(--bg3);border-radius:13px;position:relative;cursor:pointer;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--p)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+.toggle.on::after{transform:translateX(22px)}
+.sel{padding:7px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t);font-size:14px;font-family:'Noto Sans TC',sans-serif;outline:none}
+.danger-btn{width:100%;padding:14px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--rad-xs);color:var(--r2);font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif;margin-top:7px}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.badge{text-align:center;padding:12px 4px;background:var(--card);border:1px solid var(--border);border-radius:var(--rad-xs)}
+.badge .bi{font-size:26px}
+.badge .bl{font-size:10px;color:var(--t3);margin-top:5px;font-family:'Noto Sans TC',sans-serif}
+.badge.earned{border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.08)}
+.badge.earned .bl{color:var(--a2)}
+
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:11px 22px;font-size:14px;color:var(--t);font-family:'Noto Sans TC',sans-serif;z-index:500;opacity:0;transition:all .28s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.72);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rad);padding:24px;width:100%;max-width:360px}
+.modal-box h3{font-size:16px;font-weight:800;margin-bottom:12px;font-family:'Noto Sans TC',sans-serif}
+.modal-box p{font-size:14px;color:var(--t2);line-height:1.6;font-family:'Noto Sans TC',sans-serif;margin-bottom:16px}
+.modal-btns{display:flex;gap:10px}
+.mb-cancel{flex:1;padding:12px;background:var(--card2);border:1px solid var(--border);border-radius:var(--rad-xs);color:var(--t2);font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+.mb-confirm{flex:1;padding:12px;background:linear-gradient(135deg,var(--r),#dc2626);border:none;border-radius:var(--rad-xs);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans TC',sans-serif}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<div id="v-home" class="view active home-bg">
+  <div class="home-header">
+    <div class="greeting" id="greeting">おはよう！</div>
+    <div class="home-title" id="homeTitle">今天也要加油學日語 💪</div>
+  </div>
+  <div class="streak-card">
+    <div class="streak-fire">🔥</div>
+    <div class="streak-text">
+      <div class="sn" id="streakNum">0</div>
+      <div class="sl">天連續學習</div>
+    </div>
+    <div class="streak-right">
+      <div class="day-n" id="dayNum">第1天</div>
+      <div class="day-l">90天計劃</div>
+    </div>
+  </div>
+  <div class="today-prog-card">
+    <div class="prog-title">今日進度 TODAY'S PROGRESS</div>
+    <div class="prog-row">
+      <div class="prog-label">🔤 單字</div>
+      <div class="prog-bar"><div class="prog-fill pf-green" id="hpW" style="width:0%"></div></div>
+      <div class="prog-val" id="hpWv" style="color:var(--g2)">0/10</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">📖 片語</div>
+      <div class="prog-bar"><div class="prog-fill pf-red" id="hpP" style="width:0%"></div></div>
+      <div class="prog-val" id="hpPv" style="color:var(--p2)">0/5</div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-label">🔁 複習</div>
+      <div class="prog-bar"><div class="prog-fill pf-blue" id="hpR" style="width:0%"></div></div>
+      <div class="prog-val" id="hpRv" style="color:var(--b2)">0</div>
+    </div>
+  </div>
+  <div class="today-grid">
+    <div class="today-card" id="tc-words" onclick="switchView('words')">
+      <div class="tc-done-badge" id="tcwb"></div>
+      <div class="tc-icon">🔤</div>
+      <div class="tc-title">學習單字</div>
+      <div class="tc-sub" id="tcsw">今日 10 個</div>
+      <div class="tc-bar"><div class="tc-bar-fill" id="tcwfill" style="width:0%"></div></div>
+    </div>
+    <div class="today-card" id="tc-phrases" onclick="switchView('phrases')">
+      <div class="tc-done-badge" id="tcpb"></div>
+      <div class="tc-icon">📖</div>
+      <div class="tc-title">學習片語</div>
+      <div class="tc-sub" id="tcsp">今日 5 個</div>
+      <div class="tc-bar"><div class="tc-bar-fill" id="tcpfill" style="width:0%"></div></div>
+    </div>
+    <div class="today-card" onclick="switchView('triple')">
+      <div class="tc-icon">🎯</div>
+      <div class="tc-title">三選一遊戲</div>
+      <div class="tc-sub">猜中文或猜日文</div>
+      <div class="tc-bar"><div class="tc-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div class="today-card" onclick="switchView('quiz')">
+      <div class="tc-done-badge" id="tcqb"></div>
+      <div class="tc-icon">✏️</div>
+      <div class="tc-title">每日考卷</div>
+      <div class="tc-sub">測驗今日所學</div>
+      <div class="tc-bar"><div class="tc-bar-fill" id="tcqfill" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="recommend-section">
+    <div class="sec-label">今日推薦學習</div>
+    <div class="recommend-scroll" id="recScroll"></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="stW" style="color:var(--g2)">0</div><div class="stat-lbl">已學單字</div></div>
+    <div class="stat-card"><div class="stat-num" id="stP" style="color:var(--p2)">0</div><div class="stat-lbl">已學片語</div></div>
+    <div class="stat-card"><div class="stat-num" id="stF" style="color:var(--a2)">0</div><div class="stat-lbl">收藏數量</div></div>
+  </div>
+</div>
+
+<!-- WORDS -->
+<div id="v-words" class="view">
+  <div class="list-header">
+    <div class="list-header-top">
+      <div class="list-title">🔤 今日單字</div>
+      <div class="list-count" id="wListCount"></div>
+    </div>
+    <div class="search-wrap"><span class="si">🔍</span><input type="text" id="wSearch" placeholder="搜尋單字或中文…" oninput="filterWords()"></div>
+  </div>
+  <div class="list-info" id="wInfo"></div>
+  <div class="item-list" id="wList"></div>
+</div>
+
+<!-- PHRASES -->
+<div id="v-phrases" class="view">
+  <div class="list-header">
+    <div class="list-header-top">
+      <div class="list-title">📖 今日片語</div>
+      <div class="list-count" id="pListCount"></div>
+    </div>
+    <div class="search-wrap"><span class="si">🔍</span><input type="text" id="pSearch" placeholder="搜尋片語或中文…" oninput="filterPhrases()"></div>
+  </div>
+  <div class="list-info" id="pInfo"></div>
+  <div class="item-list" id="pList"></div>
+</div>
+
+<!-- FLIP -->
+<div id="v-flip" class="view">
+  <div class="flip-wrap">
+    <div class="flip-top">
+      <div class="flip-tabs">
+        <div class="ftab active" onclick="setFlipMode('words')">單字</div>
+        <div class="ftab" onclick="setFlipMode('phrases')">片語</div>
+      </div>
+    </div>
+    <div class="flip-prog"><div class="fpb"><div class="fpbf" id="fpbf" style="width:0%"></div></div><div class="fpc" id="fpc">0/0</div></div>
+    <div class="flip-scene" onclick="toggleFlip()">
+      <div class="flip-inner" id="flipInner">
+        <div class="flip-f" id="flipF"></div>
+        <div class="flip-b" id="flipB"></div>
+      </div>
+    </div>
+    <div class="flip-rate" id="flipRate">
+      <div class="frbtn fr-hard" onclick="rateFlip(1)">😣 困難</div>
+      <div class="frbtn fr-ok" onclick="rateFlip(2)">🤔 普通</div>
+      <div class="frbtn fr-easy" onclick="rateFlip(3)">😎 簡單</div>
+    </div>
+    <div class="flip-shuffle" onclick="shuffleFlip()">🔀 重新洗牌</div>
+    <div class="flip-session-end" id="flipEnd" style="display:none">
+      <div class="fse-icon">🎉</div>
+      <div class="fse-title">翻牌完成！</div>
+      <div class="fse-sub">做得好，繼續保持！</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRIPLE CHOICE -->
+<div id="v-triple" class="view">
+  <div class="triple-wrap">
+    <div class="triple-header">
+      <div class="triple-mode-tabs">
+        <div class="tmt active" onclick="setTripleMode('jp2zh')">日→中</div>
+        <div class="tmt" onclick="setTripleMode('zh2jp')">中→日</div>
+      </div>
+      <div class="tsc" id="tripleScore">0/0</div>
+    </div>
+    <div class="triple-prog"><div class="tpb"><div class="tpbf" id="tpbf" style="width:0%"></div></div><div class="tpc" id="tpc">0/20</div></div>
+    <div id="tripleArea">
+      <div class="triple-prompt" id="triplePrompt"></div>
+      <div class="triple-choices" id="tripleChoices"></div>
+      <button class="triple-next" id="tripleNext" onclick="nextTriple()">下一題 →</button>
+    </div>
+    <div class="triple-result" id="tripleResult" style="display:none"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="v-quiz" class="view">
+  <div class="quiz-setup" id="quizSetup">
+    <div style="padding-top:56px"></div>
+    <div class="qs-sec">
+      <div class="qs-title">📝 題目類型</div>
+      <div class="qs-grid" id="qTypeGrid">
+        <div class="qo active" data-v="mc" onclick="toggleQO(this)">選擇題</div>
+        <div class="qo" data-v="fill" onclick="toggleQO(this)">填空題</div>
+      </div>
+    </div>
+    <div class="qs-sec">
+      <div class="qs-title">📊 題目數量</div>
+      <div class="qs-grid" id="qCountGrid">
+        <div class="qo" data-v="10" onclick="toggleQO(this)">10 題</div>
+        <div class="qo active" data-v="20" onclick="toggleQO(this)">20 題</div>
+        <div class="qo" data-v="30" onclick="toggleQO(this)">30 題</div>
+        <div class="qo" data-v="50" onclick="toggleQO(this)">50 題</div>
+      </div>
+    </div>
+    <div class="qs-sec">
+      <div class="qs-title">📚 範圍</div>
+      <div class="qs-grid" id="qRangeGrid">
+        <div class="qo active" data-v="today" onclick="toggleQO(this)">今日所學</div>
+        <div class="qo" data-v="learned" onclick="toggleQO(this)">已學過的</div>
+        <div class="qo" data-v="fav" onclick="toggleQO(this)">收藏單字</div>
+        <div class="qo" data-v="all" onclick="toggleQO(this)">全部單字</div>
+      </div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">開始測驗 🚀</button>
+  </div>
+  <div class="quiz-active" id="quizActive" style="display:none"></div>
+  <div class="result-wrap" id="quizResult" style="display:none"></div>
+</div>
+
+<!-- PLAN -->
+<div id="v-plan" class="view">
+  <div class="plan-header">
+    <div class="plan-title">🗾 90天日語計劃</div>
+    <div class="plan-sub" id="planSub">從五十音到日常會話</div>
+  </div>
+  <div class="big-prog-card">
+    <div class="bpl"><span>整體進度</span><strong id="planPct">0%</strong></div>
+    <div class="big-bar"><div class="big-bar-fill" id="planBar" style="width:0%"></div></div>
+    <div class="plan-stats">
+      <div class="pstat"><div class="psn" id="psW" style="color:var(--g2)">0</div><div class="psl">已學單字</div></div>
+      <div class="pstat"><div class="psn" id="psP" style="color:var(--p2)">0</div><div class="psl">已學片語</div></div>
+      <div class="pstat"><div class="psn" id="psD" style="color:var(--a2)">0</div><div class="psl">學習天數</div></div>
+    </div>
+  </div>
+  <button class="checkin-btn" id="checkinBtn" onclick="checkin()">✅ 今日打卡</button>
+  <div class="phase-list" id="phaseList"></div>
+  <div class="cal-wrap">
+    <div class="cal-title">📅 學習日曆（90天）</div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+</div>
+
+<!-- FAVORITES -->
+<div id="v-fav" class="view">
+  <div class="fav-header">
+    <div class="fav-title">⭐ 我的收藏</div>
+    <div class="fav-tabs">
+      <div class="fav-tab active" onclick="setFavTab('words')">單字</div>
+      <div class="fav-tab" onclick="setFavTab('phrases')">片語</div>
+    </div>
+  </div>
+  <div class="fav-list" id="favList"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="v-settings" class="view">
+  <div class="settings-header">
+    <div class="settings-title">⚙️ 設定</div>
+  </div>
+  <div class="settings-body">
+    <div class="sg">
+      <div class="sg-title">🔊 語音設定</div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">自動播放語音</div><div class="ssub">翻牌時自動唸出日文</div></div>
+        <button class="toggle on" id="togAuto" onclick="toggleSetting(this,'autoSpeak')"></button>
+      </div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">慢速播放</div><div class="ssub">以 0.6 倍速度唸出</div></div>
+        <button class="toggle" id="togSlow" onclick="toggleSetting(this,'slowSpeak')"></button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sg-title">📖 學習設定</div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">每日單字數</div><div class="ssub">每天學習幾個新單字</div></div>
+        <select class="sel" id="selDaily" onchange="saveSetting('dailyWords',this.value)">
+          <option value="5">5 個</option>
+          <option value="10" selected>10 個</option>
+          <option value="15">15 個</option>
+          <option value="20">20 個</option>
+        </select>
+      </div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">每日片語數</div><div class="ssub">每天學習幾個新片語</div></div>
+        <select class="sel" id="selDailyP" onchange="saveSetting('dailyPhrases',this.value)">
+          <option value="3">3 個</option>
+          <option value="5" selected>5 個</option>
+          <option value="8">8 個</option>
+          <option value="10">10 個</option>
+        </select>
+      </div>
+      <div class="srow">
+        <div class="srow-left"><div class="slabel">顯示假名標注</div><div class="ssub">在漢字上方顯示讀音</div></div>
+        <button class="toggle on" id="togFurigana" onclick="toggleSetting(this,'showFurigana')"></button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sg-title">🏆 成就徽章</div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+    <div class="sg">
+      <div class="sg-title">⚠️ 資料管理</div>
+      <div class="danger-btn" onclick="confirmReset()">🗑️ 重置所有學習進度</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-btn active" onclick="switchView('home')"><div class="ni">🏠</div><div class="nl">首頁</div></div>
+  <div class="nav-btn" onclick="switchView('flip')"><div class="ni">🃏</div><div class="nl">翻牌</div></div>
+  <div class="nav-btn" onclick="switchView('triple')"><div class="ni">🎯</div><div class="nl">三選一</div></div>
+  <div class="nav-btn" onclick="switchView('plan')"><div class="ni">📅</div><div class="nl">計劃</div></div>
+  <div class="nav-btn" onclick="switchView('fav')"><div class="ni">⭐</div><div class="nl">收藏</div></div>
+  <div class="nav-btn" onclick="switchView('settings')"><div class="ni">⚙️</div><div class="nl">設定</div></div>
+</nav>
+
+<div class="toast" id="toast"></div>
+</div>
+<script>
+// ═══════════════════════════════════════════════
+// DATA: 500 WORDS
+// ═══════════════════════════════════════════════
+const WORDS=[
+// 基礎問候 (30)
+{w:"こんにちは",r:"こんにちは",m:"你好",pos:"感嘆詞",e:"こんにちは、お元気ですか？",ez:"你好，你好嗎？",c:"基礎問候"},
+{w:"ありがとう",r:"ありがとう",m:"謝謝",pos:"感嘆詞",e:"ありがとう、助かりました。",ez:"謝謝，幫了大忙。",c:"基礎問候"},
+{w:"すみません",r:"すみません",m:"不好意思",pos:"感嘆詞",e:"すみません、道を教えてください。",ez:"不好意思，請告訴我路怎麼走。",c:"基礎問候"},
+{w:"おはよう",r:"おはよう",m:"早安",pos:"感嘆詞",e:"おはよう、今日もいい天気ですね。",ez:"早安，今天天氣也很好呢。",c:"基礎問候"},
+{w:"こんばんは",r:"こんばんは",m:"晚安（問候）",pos:"感嘆詞",e:"こんばんは、遅くなりました。",ez:"晚上好，我來晚了。",c:"基礎問候"},
+{w:"さようなら",r:"さようなら",m:"再見",pos:"感嘆詞",e:"さようなら、また明日。",ez:"再見，明天見。",c:"基礎問候"},
+{w:"はい",r:"はい",m:"是的",pos:"感嘆詞",e:"はい、分かりました。",ez:"是的，我明白了。",c:"基礎問候"},
+{w:"いいえ",r:"いいえ",m:"不是",pos:"感嘆詞",e:"いいえ、違います。",ez:"不是，不對。",c:"基礎問候"},
+{w:"お願いします",r:"おねがいします",m:"拜託了",pos:"片語",e:"お水をお願いします。",ez:"請給我水。",c:"基礎問候"},
+{w:"ごめんなさい",r:"ごめんなさい",m:"對不起",pos:"感嘆詞",e:"ごめんなさい、遅れました。",ez:"對不起，我遲到了。",c:"基礎問候"},
+{w:"どうも",r:"どうも",m:"多謝",pos:"感嘆詞",e:"どうも、ありがとうございます。",ez:"非常感謝。",c:"基礎問候"},
+{w:"大丈夫",r:"だいじょうぶ",m:"沒問題",pos:"形容詞",e:"大丈夫ですか？",ez:"你沒事嗎？",c:"基礎問候"},
+{w:"元気",r:"げんき",m:"精神好",pos:"形容詞",e:"元気ですか？",ez:"你好嗎？",c:"基礎問候"},
+{w:"おやすみ",r:"おやすみ",m:"晚安",pos:"感嘆詞",e:"おやすみ、いい夢を。",ez:"晚安，做個好夢。",c:"基礎問候"},
+{w:"失礼します",r:"しつれいします",m:"告辭了",pos:"片語",e:"お先に失礼します。",ez:"我先告辭了。",c:"基礎問候"},
+{w:"ただいま",r:"ただいま",m:"我回來了",pos:"感嘆詞",e:"ただいま！今日は疲れた。",ez:"我回來了！今天好累。",c:"基礎問候"},
+{w:"おかえり",r:"おかえり",m:"你回來啦",pos:"感嘆詞",e:"おかえり！ご飯できてるよ。",ez:"你回來啦！飯做好了。",c:"基礎問候"},
+{w:"いただきます",r:"いただきます",m:"我開動了",pos:"感嘆詞",e:"いただきます！美味しそう。",ez:"我開動了！看起來好好吃。",c:"基礎問候"},
+{w:"ごちそうさま",r:"ごちそうさま",m:"多謝款待",pos:"感嘆詞",e:"ごちそうさまでした。",ez:"多謝款待。",c:"基礎問候"},
+{w:"いってきます",r:"いってきます",m:"我出門了",pos:"感嘆詞",e:"いってきます！",ez:"我出門了！",c:"基礎問候"},
+{w:"いってらっしゃい",r:"いってらっしゃい",m:"路上小心",pos:"感嘆詞",e:"いってらっしゃい、気をつけて。",ez:"路上小心，注意安全。",c:"基礎問候"},
+{w:"久しぶり",r:"ひさしぶり",m:"好久不見",pos:"感嘆詞",e:"久しぶり！元気だった？",ez:"好久不見！你還好嗎？",c:"基礎問候"},
+{w:"初めまして",r:"はじめまして",m:"初次見面",pos:"感嘆詞",e:"初めまして、田中です。",ez:"初次見面，我是田中。",c:"基礎問候"},
+{w:"よろしく",r:"よろしく",m:"請多指教",pos:"感嘆詞",e:"よろしくお願いします。",ez:"請多多指教。",c:"基礎問候"},
+{w:"お疲れ様",r:"おつかれさま",m:"辛苦了",pos:"感嘆詞",e:"お疲れ様でした。",ez:"辛苦了。",c:"基礎問候"},
+{w:"どういたしまして",r:"どういたしまして",m:"不客氣",pos:"感嘆詞",e:"どういたしまして、いつでもどうぞ。",ez:"不客氣，隨時都可以。",c:"基礎問候"},
+{w:"お大事に",r:"おだいじに",m:"請保重",pos:"感嘆詞",e:"風邪ですか？お大事に。",ez:"感冒了嗎？請保重。",c:"基礎問候"},
+{w:"乾杯",r:"かんぱい",m:"乾杯",pos:"感嘆詞",e:"みんなで乾杯しましょう！",ez:"大家一起乾杯吧！",c:"基礎問候"},
+{w:"おめでとう",r:"おめでとう",m:"恭喜",pos:"感嘆詞",e:"誕生日おめでとう！",ez:"生日快樂！",c:"基礎問候"},
+{w:"頑張って",r:"がんばって",m:"加油",pos:"感嘆詞",e:"試験頑張って！",ez:"考試加油！",c:"基礎問候"},
+// 數字時間 (35)
+{w:"一",r:"いち",m:"一",pos:"數詞",e:"一つください。",ez:"請給我一個。",c:"數字時間"},
+{w:"二",r:"に",m:"二",pos:"數詞",e:"二人で行きましょう。",ez:"兩個人一起去吧。",c:"數字時間"},
+{w:"三",r:"さん",m:"三",pos:"數詞",e:"三時に会いましょう。",ez:"三點見吧。",c:"數字時間"},
+{w:"四",r:"し/よん",m:"四",pos:"數詞",e:"四月は桜の季節です。",ez:"四月是櫻花的季節。",c:"數字時間"},
+{w:"五",r:"ご",m:"五",pos:"數詞",e:"五分待ってください。",ez:"請等五分鐘。",c:"數字時間"},
+{w:"六",r:"ろく",m:"六",pos:"數詞",e:"六時に起きます。",ez:"六點起床。",c:"數字時間"},
+{w:"七",r:"しち/なな",m:"七",pos:"數詞",e:"七月に旅行します。",ez:"七月去旅行。",c:"數字時間"},
+{w:"八",r:"はち",m:"八",pos:"數詞",e:"八百円です。",ez:"八百日圓。",c:"數字時間"},
+{w:"九",r:"きゅう/く",m:"九",pos:"數詞",e:"九月は涼しいです。",ez:"九月很涼爽。",c:"數字時間"},
+{w:"十",r:"じゅう",m:"十",pos:"數詞",e:"十人来ました。",ez:"來了十個人。",c:"數字時間"},
+{w:"百",r:"ひゃく",m:"百",pos:"數詞",e:"百円ショップに行きます。",ez:"去百元商店。",c:"數字時間"},
+{w:"千",r:"せん",m:"千",pos:"數詞",e:"千円札がありますか？",ez:"有千元紙鈔嗎？",c:"數字時間"},
+{w:"万",r:"まん",m:"萬",pos:"數詞",e:"一万円かかりました。",ez:"花了一萬日圓。",c:"數字時間"},
+{w:"今日",r:"きょう",m:"今天",pos:"名詞",e:"今日は暑いですね。",ez:"今天好熱呢。",c:"數字時間"},
+{w:"明日",r:"あした",m:"明天",pos:"名詞",e:"明日は休みです。",ez:"明天休息。",c:"數字時間"},
+{w:"昨日",r:"きのう",m:"昨天",pos:"名詞",e:"昨日は雨でした。",ez:"昨天下雨了。",c:"數字時間"},
+{w:"朝",r:"あさ",m:"早上",pos:"名詞",e:"朝ご飯を食べましたか？",ez:"吃早餐了嗎？",c:"數字時間"},
+{w:"昼",r:"ひる",m:"中午",pos:"名詞",e:"昼ご飯は何にしますか？",ez:"午餐吃什麼？",c:"數字時間"},
+{w:"夜",r:"よる",m:"晚上",pos:"名詞",e:"夜は静かです。",ez:"晚上很安靜。",c:"數字時間"},
+{w:"今",r:"いま",m:"現在",pos:"名詞",e:"今、何時ですか？",ez:"現在幾點？",c:"數字時間"},
+{w:"時",r:"じ",m:"點（時間）",pos:"名詞",e:"三時に会議があります。",ez:"三點有會議。",c:"數字時間"},
+{w:"分",r:"ふん/ぷん",m:"分鐘",pos:"名詞",e:"五分で着きます。",ez:"五分鐘就到。",c:"數字時間"},
+{w:"週",r:"しゅう",m:"週",pos:"名詞",e:"来週の月曜日に会いましょう。",ez:"下週一見吧。",c:"數字時間"},
+{w:"月",r:"つき/げつ",m:"月",pos:"名詞",e:"今月は忙しいです。",ez:"這個月很忙。",c:"數字時間"},
+{w:"年",r:"ねん/とし",m:"年",pos:"名詞",e:"今年は日本に行きたい。",ez:"今年想去日本。",c:"數字時間"},
+{w:"月曜日",r:"げつようび",m:"星期一",pos:"名詞",e:"月曜日は仕事です。",ez:"星期一要工作。",c:"數字時間"},
+{w:"火曜日",r:"かようび",m:"星期二",pos:"名詞",e:"火曜日に会議があります。",ez:"星期二有會議。",c:"數字時間"},
+{w:"水曜日",r:"すいようび",m:"星期三",pos:"名詞",e:"水曜日は定休日です。",ez:"星期三是公休日。",c:"數字時間"},
+{w:"木曜日",r:"もくようび",m:"星期四",pos:"名詞",e:"木曜日にテストがあります。",ez:"星期四有考試。",c:"數字時間"},
+{w:"金曜日",r:"きんようび",m:"星期五",pos:"名詞",e:"金曜日の夜は楽しみです。",ez:"期待星期五的晚上。",c:"數字時間"},
+{w:"土曜日",r:"どようび",m:"星期六",pos:"名詞",e:"土曜日に映画を見ます。",ez:"星期六看電影。",c:"數字時間"},
+{w:"日曜日",r:"にちようび",m:"星期日",pos:"名詞",e:"日曜日は家でゆっくりします。",ez:"星期日在家休息。",c:"數字時間"},
+{w:"先週",r:"せんしゅう",m:"上週",pos:"名詞",e:"先週は旅行に行きました。",ez:"上週去旅行了。",c:"數字時間"},
+{w:"来週",r:"らいしゅう",m:"下週",pos:"名詞",e:"来週は忙しいです。",ez:"下週很忙。",c:"數字時間"},
+{w:"毎日",r:"まいにち",m:"每天",pos:"名詞",e:"毎日日本語を勉強します。",ez:"每天學日文。",c:"數字時間"},
+// 家庭 (20)
+{w:"家族",r:"かぞく",m:"家人",pos:"名詞",e:"家族は五人です。",ez:"家裡有五個人。",c:"家庭"},
+{w:"お母さん",r:"おかあさん",m:"媽媽",pos:"名詞",e:"お母さんは料理が上手です。",ez:"媽媽很會做菜。",c:"家庭"},
+{w:"お父さん",r:"おとうさん",m:"爸爸",pos:"名詞",e:"お父さんは会社員です。",ez:"爸爸是公司職員。",c:"家庭"},
+{w:"兄",r:"あに",m:"哥哥",pos:"名詞",e:"兄は東京に住んでいます。",ez:"哥哥住在東京。",c:"家庭"},
+{w:"姉",r:"あね",m:"姐姐",pos:"名詞",e:"姉は先生です。",ez:"姐姐是老師。",c:"家庭"},
+{w:"弟",r:"おとうと",m:"弟弟",pos:"名詞",e:"弟は大学生です。",ez:"弟弟是大學生。",c:"家庭"},
+{w:"妹",r:"いもうと",m:"妹妹",pos:"名詞",e:"妹は高校生です。",ez:"妹妹是高中生。",c:"家庭"},
+{w:"子供",r:"こども",m:"小孩",pos:"名詞",e:"子供が二人います。",ez:"有兩個小孩。",c:"家庭"},
+{w:"赤ちゃん",r:"あかちゃん",m:"嬰兒",pos:"名詞",e:"赤ちゃんが泣いています。",ez:"嬰兒在哭。",c:"家庭"},
+{w:"夫",r:"おっと",m:"丈夫",pos:"名詞",e:"夫は料理が好きです。",ez:"丈夫喜歡做菜。",c:"家庭"},
+{w:"妻",r:"つま",m:"妻子",pos:"名詞",e:"妻は看護師です。",ez:"妻子是護士。",c:"家庭"},
+{w:"祖父",r:"そふ",m:"爺爺",pos:"名詞",e:"祖父は八十歳です。",ez:"爺爺八十歲了。",c:"家庭"},
+{w:"祖母",r:"そぼ",m:"奶奶",pos:"名詞",e:"祖母の料理が大好きです。",ez:"最喜歡奶奶做的菜。",c:"家庭"},
+{w:"息子",r:"むすこ",m:"兒子",pos:"名詞",e:"息子は小学生です。",ez:"兒子是小學生。",c:"家庭"},
+{w:"娘",r:"むすめ",m:"女兒",pos:"名詞",e:"娘はダンスが好きです。",ez:"女兒喜歡跳舞。",c:"家庭"},
+{w:"親",r:"おや",m:"父母",pos:"名詞",e:"親に感謝しています。",ez:"感謝父母。",c:"家庭"},
+{w:"友達",r:"ともだち",m:"朋友",pos:"名詞",e:"友達と映画を見ました。",ez:"和朋友看了電影。",c:"家庭"},
+{w:"彼氏",r:"かれし",m:"男朋友",pos:"名詞",e:"彼氏は優しい人です。",ez:"男朋友是溫柔的人。",c:"家庭"},
+{w:"彼女",r:"かのじょ",m:"女朋友",pos:"名詞",e:"彼女は可愛いです。",ez:"女朋友很可愛。",c:"家庭"},
+{w:"人",r:"ひと",m:"人",pos:"名詞",e:"あの人は誰ですか？",ez:"那個人是誰？",c:"家庭"},
+// 食物飲料 (35)
+{w:"ご飯",r:"ごはん",m:"飯/米飯",pos:"名詞",e:"ご飯を食べましょう。",ez:"吃飯吧。",c:"食物飲料"},
+{w:"水",r:"みず",m:"水",pos:"名詞",e:"水をください。",ez:"請給我水。",c:"食物飲料"},
+{w:"お茶",r:"おちゃ",m:"茶",pos:"名詞",e:"お茶を飲みませんか？",ez:"要不要喝茶？",c:"食物飲料"},
+{w:"コーヒー",r:"こーひー",m:"咖啡",pos:"名詞",e:"毎朝コーヒーを飲みます。",ez:"每天早上喝咖啡。",c:"食物飲料"},
+{w:"牛乳",r:"ぎゅうにゅう",m:"牛奶",pos:"名詞",e:"牛乳を買ってきて。",ez:"幫我買牛奶回來。",c:"食物飲料"},
+{w:"パン",r:"ぱん",m:"麵包",pos:"名詞",e:"朝はパンを食べます。",ez:"早上吃麵包。",c:"食物飲料"},
+{w:"卵",r:"たまご",m:"雞蛋",pos:"名詞",e:"卵焼きを作りました。",ez:"做了煎蛋。",c:"食物飲料"},
+{w:"肉",r:"にく",m:"肉",pos:"名詞",e:"肉が好きです。",ez:"喜歡吃肉。",c:"食物飲料"},
+{w:"魚",r:"さかな",m:"魚",pos:"名詞",e:"魚は新鮮です。",ez:"魚很新鮮。",c:"食物飲料"},
+{w:"野菜",r:"やさい",m:"蔬菜",pos:"名詞",e:"野菜をもっと食べなさい。",ez:"多吃蔬菜。",c:"食物飲料"},
+{w:"果物",r:"くだもの",m:"水果",pos:"名詞",e:"果物が好きです。",ez:"喜歡吃水果。",c:"食物飲料"},
+{w:"寿司",r:"すし",m:"壽司",pos:"名詞",e:"寿司を食べに行きましょう。",ez:"去吃壽司吧。",c:"食物飲料"},
+{w:"ラーメン",r:"らーめん",m:"拉麵",pos:"名詞",e:"このラーメンは美味しい。",ez:"這碗拉麵很好吃。",c:"食物飲料"},
+{w:"味噌汁",r:"みそしる",m:"味噌湯",pos:"名詞",e:"味噌汁は毎日飲みます。",ez:"每天都喝味噌湯。",c:"食物飲料"},
+{w:"天ぷら",r:"てんぷら",m:"天婦羅",pos:"名詞",e:"天ぷらが大好きです。",ez:"最喜歡天婦羅。",c:"食物飲料"},
+{w:"弁当",r:"べんとう",m:"便當",pos:"名詞",e:"お弁当を持って行きます。",ez:"帶便當去。",c:"食物飲料"},
+{w:"刺身",r:"さしみ",m:"生魚片",pos:"名詞",e:"刺身は新鮮が一番です。",ez:"生魚片最重要的是新鮮。",c:"食物飲料"},
+{w:"お酒",r:"おさけ",m:"酒",pos:"名詞",e:"お酒は飲みますか？",ez:"你喝酒嗎？",c:"食物飲料"},
+{w:"ビール",r:"びーる",m:"啤酒",pos:"名詞",e:"ビールをもう一杯ください。",ez:"請再給我一杯啤酒。",c:"食物飲料"},
+{w:"砂糖",r:"さとう",m:"糖",pos:"名詞",e:"砂糖を入れますか？",ez:"要加糖嗎？",c:"食物飲料"},
+{w:"塩",r:"しお",m:"鹽",pos:"名詞",e:"塩を取ってください。",ez:"請把鹽遞給我。",c:"食物飲料"},
+{w:"醤油",r:"しょうゆ",m:"醬油",pos:"名詞",e:"醤油をかけて食べます。",ez:"淋醬油吃。",c:"食物飲料"},
+{w:"豆腐",r:"とうふ",m:"豆腐",pos:"名詞",e:"豆腐は体にいいです。",ez:"豆腐對身體好。",c:"食物飲料"},
+{w:"うどん",r:"うどん",m:"烏龍麵",pos:"名詞",e:"うどんは温かいのが好きです。",ez:"喜歡吃熱的烏龍麵。",c:"食物飲料"},
+{w:"そば",r:"そば",m:"蕎麥麵",pos:"名詞",e:"そばを食べましょう。",ez:"吃蕎麥麵吧。",c:"食物飲料"},
+{w:"おにぎり",r:"おにぎり",m:"飯糰",pos:"名詞",e:"コンビニでおにぎりを買いました。",ez:"在便利商店買了飯糰。",c:"食物飲料"},
+{w:"カレー",r:"かれー",m:"咖哩",pos:"名詞",e:"今夜はカレーにしましょう。",ez:"今晚吃咖哩吧。",c:"食物飲料"},
+{w:"ケーキ",r:"けーき",m:"蛋糕",pos:"名詞",e:"誕生日ケーキを買いました。",ez:"買了生日蛋糕。",c:"食物飲料"},
+{w:"アイスクリーム",r:"あいすくりーむ",m:"冰淇淋",pos:"名詞",e:"アイスクリームが食べたい。",ez:"想吃冰淇淋。",c:"食物飲料"},
+{w:"ジュース",r:"じゅーす",m:"果汁",pos:"名詞",e:"オレンジジュースをください。",ez:"請給我柳橙汁。",c:"食物飲料"},
+{w:"料理",r:"りょうり",m:"料理",pos:"名詞",e:"日本料理が好きです。",ez:"喜歡日本料理。",c:"食物飲料"},
+{w:"食べ物",r:"たべもの",m:"食物",pos:"名詞",e:"好きな食べ物は何ですか？",ez:"喜歡的食物是什麼？",c:"食物飲料"},
+{w:"飲み物",r:"のみもの",m:"飲料",pos:"名詞",e:"飲み物は何にしますか？",ez:"飲料要什麼？",c:"食物飲料"},
+{w:"美味しい",r:"おいしい",m:"好吃的",pos:"形容詞",e:"このケーキは美味しいです。",ez:"這個蛋糕很好吃。",c:"食物飲料"},
+{w:"不味い",r:"まずい",m:"難吃的",pos:"形容詞",e:"この料理はちょっと不味い。",ez:"這道菜有點難吃。",c:"食物飲料"},
+// 常用動詞 (70)
+{w:"食べる",r:"たべる",m:"吃",pos:"動詞",e:"一緒に食べましょう。",ez:"一起吃吧。",c:"常用動詞"},
+{w:"飲む",r:"のむ",m:"喝",pos:"動詞",e:"水をたくさん飲んでください。",ez:"請多喝水。",c:"常用動詞"},
+{w:"寝る",r:"ねる",m:"睡覺",pos:"動詞",e:"早く寝なさい。",ez:"快去睡覺。",c:"常用動詞"},
+{w:"起きる",r:"おきる",m:"起床",pos:"動詞",e:"毎朝六時に起きます。",ez:"每天早上六點起床。",c:"常用動詞"},
+{w:"行く",r:"いく",m:"去",pos:"動詞",e:"学校に行きます。",ez:"去學校。",c:"常用動詞"},
+{w:"来る",r:"くる",m:"來",pos:"動詞",e:"明日来てください。",ez:"明天請來。",c:"常用動詞"},
+{w:"帰る",r:"かえる",m:"回去",pos:"動詞",e:"家に帰ります。",ez:"回家。",c:"常用動詞"},
+{w:"見る",r:"みる",m:"看",pos:"動詞",e:"テレビを見ます。",ez:"看電視。",c:"常用動詞"},
+{w:"聞く",r:"きく",m:"聽/問",pos:"動詞",e:"音楽を聞きます。",ez:"聽音樂。",c:"常用動詞"},
+{w:"話す",r:"はなす",m:"說話",pos:"動詞",e:"日本語を話せますか？",ez:"你會說日語嗎？",c:"常用動詞"},
+{w:"読む",r:"よむ",m:"讀",pos:"動詞",e:"本を読みます。",ez:"看書。",c:"常用動詞"},
+{w:"書く",r:"かく",m:"寫",pos:"動詞",e:"手紙を書きます。",ez:"寫信。",c:"常用動詞"},
+{w:"買う",r:"かう",m:"買",pos:"動詞",e:"新しい服を買いました。",ez:"買了新衣服。",c:"常用動詞"},
+{w:"する",r:"する",m:"做",pos:"動詞",e:"何をしますか？",ez:"要做什麼？",c:"常用動詞"},
+{w:"ある",r:"ある",m:"有（物）",pos:"動詞",e:"机の上に本があります。",ez:"桌上有書。",c:"常用動詞"},
+{w:"いる",r:"いる",m:"有（生物）",pos:"動詞",e:"猫がいます。",ez:"有貓。",c:"常用動詞"},
+{w:"思う",r:"おもう",m:"想/覺得",pos:"動詞",e:"いい考えだと思います。",ez:"我覺得是好主意。",c:"常用動詞"},
+{w:"知る",r:"しる",m:"知道",pos:"動詞",e:"この歌を知っていますか？",ez:"你知道這首歌嗎？",c:"常用動詞"},
+{w:"分かる",r:"わかる",m:"明白",pos:"動詞",e:"分かりました。",ez:"我明白了。",c:"常用動詞"},
+{w:"使う",r:"つかう",m:"使用",pos:"動詞",e:"箸を使えますか？",ez:"你會用筷子嗎？",c:"常用動詞"},
+{w:"作る",r:"つくる",m:"製作",pos:"動詞",e:"ケーキを作りました。",ez:"做了蛋糕。",c:"常用動詞"},
+{w:"待つ",r:"まつ",m:"等待",pos:"動詞",e:"ちょっと待ってください。",ez:"請等一下。",c:"常用動詞"},
+{w:"持つ",r:"もつ",m:"拿/持有",pos:"動詞",e:"荷物を持ちましょうか？",ez:"要幫你拿行李嗎？",c:"常用動詞"},
+{w:"歩く",r:"あるく",m:"走路",pos:"動詞",e:"駅まで歩きます。",ez:"走路到車站。",c:"常用動詞"},
+{w:"走る",r:"はしる",m:"跑",pos:"動詞",e:"毎朝走っています。",ez:"每天早上跑步。",c:"常用動詞"},
+{w:"泳ぐ",r:"およぐ",m:"游泳",pos:"動詞",e:"海で泳ぎたい。",ez:"想在海裡游泳。",c:"常用動詞"},
+{w:"遊ぶ",r:"あそぶ",m:"玩",pos:"動詞",e:"公園で遊びましょう。",ez:"去公園玩吧。",c:"常用動詞"},
+{w:"働く",r:"はたらく",m:"工作",pos:"動詞",e:"銀行で働いています。",ez:"在銀行工作。",c:"常用動詞"},
+{w:"休む",r:"やすむ",m:"休息",pos:"動詞",e:"今日は休みます。",ez:"今天休息。",c:"常用動詞"},
+{w:"教える",r:"おしえる",m:"教",pos:"動詞",e:"日本語を教えてください。",ez:"請教我日語。",c:"常用動詞"},
+{w:"学ぶ",r:"まなぶ",m:"學習",pos:"動詞",e:"日本文化を学びたいです。",ez:"想學日本文化。",c:"常用動詞"},
+{w:"覚える",r:"おぼえる",m:"記住",pos:"動詞",e:"漢字を覚えるのは難しい。",ez:"記漢字很難。",c:"常用動詞"},
+{w:"忘れる",r:"わすれる",m:"忘記",pos:"動詞",e:"傘を忘れました。",ez:"忘了帶傘。",c:"常用動詞"},
+{w:"開ける",r:"あける",m:"打開",pos:"動詞",e:"窓を開けてください。",ez:"請打開窗戶。",c:"常用動詞"},
+{w:"閉める",r:"しめる",m:"關閉",pos:"動詞",e:"ドアを閉めてください。",ez:"請關門。",c:"常用動詞"},
+{w:"入る",r:"はいる",m:"進入",pos:"動詞",e:"部屋に入ってもいいですか？",ez:"可以進房間嗎？",c:"常用動詞"},
+{w:"出る",r:"でる",m:"出去",pos:"動詞",e:"家を出ます。",ez:"出門。",c:"常用動詞"},
+{w:"座る",r:"すわる",m:"坐",pos:"動詞",e:"ここに座ってください。",ez:"請坐這裡。",c:"常用動詞"},
+{w:"立つ",r:"たつ",m:"站",pos:"動詞",e:"ここに立ってください。",ez:"請站在這裡。",c:"常用動詞"},
+{w:"着る",r:"きる",m:"穿",pos:"動詞",e:"コートを着ます。",ez:"穿外套。",c:"常用動詞"},
+{w:"脱ぐ",r:"ぬぐ",m:"脫",pos:"動詞",e:"靴を脱いでください。",ez:"請脫鞋。",c:"常用動詞"},
+{w:"洗う",r:"あらう",m:"洗",pos:"動詞",e:"手を洗いましょう。",ez:"洗手吧。",c:"常用動詞"},
+{w:"払う",r:"はらう",m:"付錢",pos:"動詞",e:"カードで払います。",ez:"用信用卡付。",c:"常用動詞"},
+{w:"売る",r:"うる",m:"賣",pos:"動詞",e:"ここで切符を売っています。",ez:"這裡賣票。",c:"常用動詞"},
+{w:"送る",r:"おくる",m:"送/寄",pos:"動詞",e:"メールを送りました。",ez:"寄了信。",c:"常用動詞"},
+{w:"届く",r:"とどく",m:"送達",pos:"動詞",e:"荷物が届きました。",ez:"包裹到了。",c:"常用動詞"},
+{w:"住む",r:"すむ",m:"住",pos:"動詞",e:"東京に住んでいます。",ez:"住在東京。",c:"常用動詞"},
+{w:"始まる",r:"はじまる",m:"開始",pos:"動詞",e:"授業が始まります。",ez:"課開始了。",c:"常用動詞"},
+{w:"終わる",r:"おわる",m:"結束",pos:"動詞",e:"仕事が終わりました。",ez:"工作結束了。",c:"常用動詞"},
+{w:"会う",r:"あう",m:"見面",pos:"動詞",e:"友達に会います。",ez:"和朋友見面。",c:"常用動詞"},
+{w:"乗る",r:"のる",m:"搭乘",pos:"動詞",e:"電車に乗ります。",ez:"搭電車。",c:"常用動詞"},
+{w:"降りる",r:"おりる",m:"下車",pos:"動詞",e:"次の駅で降ります。",ez:"下一站下車。",c:"常用動詞"},
+{w:"歌う",r:"うたう",m:"唱歌",pos:"動詞",e:"カラオケで歌います。",ez:"在卡拉OK唱歌。",c:"常用動詞"},
+{w:"踊る",r:"おどる",m:"跳舞",pos:"動詞",e:"一緒に踊りましょう。",ez:"一起跳舞吧。",c:"常用動詞"},
+{w:"笑う",r:"わらう",m:"笑",pos:"動詞",e:"みんな笑っています。",ez:"大家都在笑。",c:"常用動詞"},
+{w:"泣く",r:"なく",m:"哭",pos:"動詞",e:"映画を見て泣きました。",ez:"看電影哭了。",c:"常用動詞"},
+{w:"怒る",r:"おこる",m:"生氣",pos:"動詞",e:"先生が怒っています。",ez:"老師在生氣。",c:"常用動詞"},
+{w:"頼む",r:"たのむ",m:"拜託",pos:"動詞",e:"お願い、頼むよ。",ez:"拜託，求你了。",c:"常用動詞"},
+{w:"選ぶ",r:"えらぶ",m:"選擇",pos:"動詞",e:"好きなのを選んでください。",ez:"請選你喜歡的。",c:"常用動詞"},
+{w:"決める",r:"きめる",m:"決定",pos:"動詞",e:"まだ決めていません。",ez:"還沒決定。",c:"常用動詞"},
+{w:"変える",r:"かえる",m:"改變",pos:"動詞",e:"予定を変えました。",ez:"改了行程。",c:"常用動詞"},
+{w:"調べる",r:"しらべる",m:"調查",pos:"動詞",e:"ネットで調べました。",ez:"在網路上查了。",c:"常用動詞"},
+{w:"試す",r:"ためす",m:"嘗試",pos:"動詞",e:"新しい店を試してみましょう。",ez:"試試新的店吧。",c:"常用動詞"},
+{w:"置く",r:"おく",m:"放",pos:"動詞",e:"テーブルの上に置いてください。",ez:"請放在桌上。",c:"常用動詞"},
+{w:"消す",r:"けす",m:"關掉/消除",pos:"動詞",e:"電気を消してください。",ez:"請關燈。",c:"常用動詞"},
+{w:"つける",r:"つける",m:"打開/裝上",pos:"動詞",e:"エアコンをつけてください。",ez:"請開冷氣。",c:"常用動詞"},
+{w:"掃除する",r:"そうじする",m:"打掃",pos:"動詞",e:"部屋を掃除しました。",ez:"打掃了房間。",c:"常用動詞"},
+{w:"料理する",r:"りょうりする",m:"做菜",pos:"動詞",e:"今夜は私が料理します。",ez:"今晚我來做菜。",c:"常用動詞"},
+{w:"運転する",r:"うんてんする",m:"開車",pos:"動詞",e:"車を運転できますか？",ez:"你會開車嗎？",c:"常用動詞"},
+{w:"練習する",r:"れんしゅうする",m:"練習",pos:"動詞",e:"毎日練習しています。",ez:"每天都在練習。",c:"常用動詞"},
+// 常用形容詞 (45)
+{w:"大きい",r:"おおきい",m:"大的",pos:"形容詞",e:"この家は大きいです。",ez:"這個房子很大。",c:"常用形容詞"},
+{w:"小さい",r:"ちいさい",m:"小的",pos:"形容詞",e:"小さい犬がいます。",ez:"有一隻小狗。",c:"常用形容詞"},
+{w:"高い",r:"たかい",m:"高的/貴的",pos:"形容詞",e:"この山は高いです。",ez:"這座山很高。",c:"常用形容詞"},
+{w:"安い",r:"やすい",m:"便宜的",pos:"形容詞",e:"この店は安いです。",ez:"這家店很便宜。",c:"常用形容詞"},
+{w:"新しい",r:"あたらしい",m:"新的",pos:"形容詞",e:"新しい靴を買いました。",ez:"買了新鞋。",c:"常用形容詞"},
+{w:"古い",r:"ふるい",m:"舊的",pos:"形容詞",e:"この建物は古いです。",ez:"這棟建築很舊。",c:"常用形容詞"},
+{w:"良い",r:"いい/よい",m:"好的",pos:"形容詞",e:"いい天気ですね。",ez:"天氣真好呢。",c:"常用形容詞"},
+{w:"悪い",r:"わるい",m:"壞的",pos:"形容詞",e:"気分が悪いです。",ez:"心情不好。",c:"常用形容詞"},
+{w:"暑い",r:"あつい",m:"熱的（天氣）",pos:"形容詞",e:"今日は暑いです。",ez:"今天好熱。",c:"常用形容詞"},
+{w:"寒い",r:"さむい",m:"冷的",pos:"形容詞",e:"冬は寒いです。",ez:"冬天很冷。",c:"常用形容詞"},
+{w:"暖かい",r:"あたたかい",m:"溫暖的",pos:"形容詞",e:"春は暖かいです。",ez:"春天很暖和。",c:"常用形容詞"},
+{w:"涼しい",r:"すずしい",m:"涼爽的",pos:"形容詞",e:"秋は涼しいです。",ez:"秋天很涼爽。",c:"常用形容詞"},
+{w:"早い",r:"はやい",m:"早的/快的",pos:"形容詞",e:"朝早く起きます。",ez:"早上很早起。",c:"常用形容詞"},
+{w:"遅い",r:"おそい",m:"晚的/慢的",pos:"形容詞",e:"遅くなってすみません。",ez:"不好意思我遲到了。",c:"常用形容詞"},
+{w:"近い",r:"ちかい",m:"近的",pos:"形容詞",e:"駅は近いですか？",ez:"車站近嗎？",c:"常用形容詞"},
+{w:"遠い",r:"とおい",m:"遠的",pos:"形容詞",e:"空港は遠いです。",ez:"機場很遠。",c:"常用形容詞"},
+{w:"長い",r:"ながい",m:"長的",pos:"形容詞",e:"長い話ですね。",ez:"好長的故事呢。",c:"常用形容詞"},
+{w:"短い",r:"みじかい",m:"短的",pos:"形容詞",e:"髪を短くしました。",ez:"把頭髮剪短了。",c:"常用形容詞"},
+{w:"広い",r:"ひろい",m:"寬的",pos:"形容詞",e:"この部屋は広いです。",ez:"這個房間很寬。",c:"常用形容詞"},
+{w:"狭い",r:"せまい",m:"窄的",pos:"形容詞",e:"道が狭いです。",ez:"路很窄。",c:"常用形容詞"},
+{w:"明るい",r:"あかるい",m:"明亮的",pos:"形容詞",e:"この部屋は明るいです。",ez:"這個房間很明亮。",c:"常用形容詞"},
+{w:"暗い",r:"くらい",m:"暗的",pos:"形容詞",e:"外はもう暗いです。",ez:"外面已經暗了。",c:"常用形容詞"},
+{w:"嬉しい",r:"うれしい",m:"高興的",pos:"形容詞",e:"プレゼントをもらって嬉しいです。",ez:"收到禮物很高興。",c:"常用形容詞"},
+{w:"悲しい",r:"かなしい",m:"悲傷的",pos:"形容詞",e:"その話は悲しいです。",ez:"那個故事很悲傷。",c:"常用形容詞"},
+{w:"楽しい",r:"たのしい",m:"快樂的",pos:"形容詞",e:"旅行は楽しかったです。",ez:"旅行很快樂。",c:"常用形容詞"},
+{w:"難しい",r:"むずかしい",m:"困難的",pos:"形容詞",e:"日本語は難しいですか？",ez:"日語難嗎？",c:"常用形容詞"},
+{w:"易しい",r:"やさしい",m:"簡單的",pos:"形容詞",e:"このテストは易しいです。",ez:"這個考試很簡單。",c:"常用形容詞"},
+{w:"忙しい",r:"いそがしい",m:"忙碌的",pos:"形容詞",e:"最近忙しいです。",ez:"最近很忙。",c:"常用形容詞"},
+{w:"痛い",r:"いたい",m:"痛的",pos:"形容詞",e:"頭が痛いです。",ez:"頭痛。",c:"常用形容詞"},
+{w:"怖い",r:"こわい",m:"可怕的",pos:"形容詞",e:"お化けは怖いです。",ez:"鬼很可怕。",c:"常用形容詞"},
+{w:"強い",r:"つよい",m:"強的",pos:"形容詞",e:"風が強いです。",ez:"風很大。",c:"常用形容詞"},
+{w:"弱い",r:"よわい",m:"弱的",pos:"形容詞",e:"体が弱いです。",ez:"身體很弱。",c:"常用形容詞"},
+{w:"重い",r:"おもい",m:"重的",pos:"形容詞",e:"この荷物は重いです。",ez:"這個行李很重。",c:"常用形容詞"},
+{w:"軽い",r:"かるい",m:"輕的",pos:"形容詞",e:"このカバンは軽いです。",ez:"這個包很輕。",c:"常用形容詞"},
+{w:"甘い",r:"あまい",m:"甜的",pos:"形容詞",e:"このケーキは甘いです。",ez:"這蛋糕很甜。",c:"常用形容詞"},
+{w:"辛い",r:"からい",m:"辣的",pos:"形容詞",e:"この料理は辛いです。",ez:"這道菜很辣。",c:"常用形容詞"},
+{w:"静か",r:"しずか",m:"安靜的",pos:"形容詞",e:"ここは静かですね。",ez:"這裡很安靜呢。",c:"常用形容詞"},
+{w:"賑やか",r:"にぎやか",m:"熱鬧的",pos:"形容詞",e:"この通りは賑やかです。",ez:"這條街很熱鬧。",c:"常用形容詞"},
+{w:"きれい",r:"きれい",m:"漂亮的/乾淨的",pos:"形容詞",e:"この花はきれいです。",ez:"這朵花很漂亮。",c:"常用形容詞"},
+{w:"有名",r:"ゆうめい",m:"有名的",pos:"形容詞",e:"この寺は有名です。",ez:"這座寺廟很有名。",c:"常用形容詞"},
+{w:"便利",r:"べんり",m:"方便的",pos:"形容詞",e:"駅の近くは便利です。",ez:"車站附近很方便。",c:"常用形容詞"},
+{w:"好き",r:"すき",m:"喜歡的",pos:"形容詞",e:"猫が好きです。",ez:"喜歡貓。",c:"常用形容詞"},
+{w:"嫌い",r:"きらい",m:"討厭的",pos:"形容詞",e:"虫が嫌いです。",ez:"討厭蟲子。",c:"常用形容詞"},
+{w:"大切",r:"たいせつ",m:"重要的",pos:"形容詞",e:"家族は大切です。",ez:"家人很重要。",c:"常用形容詞"},
+{w:"元気",r:"げんき",m:"有精神的",pos:"形容詞",e:"今日は元気です。",ez:"今天很有精神。",c:"常用形容詞"},
+// 地方場所 (25)
+{w:"家",r:"いえ/うち",m:"家",pos:"名詞",e:"家に帰りたいです。",ez:"想回家。",c:"地方場所"},
+{w:"学校",r:"がっこう",m:"學校",pos:"名詞",e:"学校は楽しいです。",ez:"學校很開心。",c:"地方場所"},
+{w:"病院",r:"びょういん",m:"醫院",pos:"名詞",e:"病院に行かなければなりません。",ez:"必須去醫院。",c:"地方場所"},
+{w:"駅",r:"えき",m:"車站",pos:"名詞",e:"駅はどこですか？",ez:"車站在哪裡？",c:"地方場所"},
+{w:"空港",r:"くうこう",m:"機場",pos:"名詞",e:"空港までタクシーで行きます。",ez:"搭計程車去機場。",c:"地方場所"},
+{w:"公園",r:"こうえん",m:"公園",pos:"名詞",e:"公園で散歩します。",ez:"在公園散步。",c:"地方場所"},
+{w:"図書館",r:"としょかん",m:"圖書館",pos:"名詞",e:"図書館で勉強します。",ez:"在圖書館唸書。",c:"地方場所"},
+{w:"銀行",r:"ぎんこう",m:"銀行",pos:"名詞",e:"銀行は何時まで開いていますか？",ez:"銀行開到幾點？",c:"地方場所"},
+{w:"レストラン",r:"れすとらん",m:"餐廳",pos:"名詞",e:"レストランを予約しました。",ez:"預約了餐廳。",c:"地方場所"},
+{w:"コンビニ",r:"こんびに",m:"便利商店",pos:"名詞",e:"コンビニで買い物します。",ez:"在便利商店買東西。",c:"地方場所"},
+{w:"スーパー",r:"すーぱー",m:"超市",pos:"名詞",e:"スーパーで野菜を買います。",ez:"在超市買蔬菜。",c:"地方場所"},
+{w:"デパート",r:"でぱーと",m:"百貨公司",pos:"名詞",e:"デパートでプレゼントを買いました。",ez:"在百貨公司買了禮物。",c:"地方場所"},
+{w:"神社",r:"じんじゃ",m:"神社",pos:"名詞",e:"初詣で神社に行きました。",ez:"新年去了神社。",c:"地方場所"},
+{w:"寺",r:"てら",m:"寺廟",pos:"名詞",e:"京都のお寺を見ました。",ez:"參觀了京都的寺廟。",c:"地方場所"},
+{w:"ホテル",r:"ほてる",m:"飯店",pos:"名詞",e:"ホテルを予約しました。",ez:"預約了飯店。",c:"地方場所"},
+{w:"郵便局",r:"ゆうびんきょく",m:"郵局",pos:"名詞",e:"郵便局で手紙を送ります。",ez:"在郵局寄信。",c:"地方場所"},
+{w:"会社",r:"かいしゃ",m:"公司",pos:"名詞",e:"会社に遅刻しました。",ez:"上班遲到了。",c:"地方場所"},
+{w:"映画館",r:"えいがかん",m:"電影院",pos:"名詞",e:"映画館で映画を見ます。",ez:"在電影院看電影。",c:"地方場所"},
+{w:"教室",r:"きょうしつ",m:"教室",pos:"名詞",e:"教室に入りましょう。",ez:"進教室吧。",c:"地方場所"},
+{w:"トイレ",r:"といれ",m:"廁所",pos:"名詞",e:"トイレはどこですか？",ez:"廁所在哪裡？",c:"地方場所"},
+{w:"店",r:"みせ",m:"店",pos:"名詞",e:"あの店は美味しいです。",ez:"那家店很好吃。",c:"地方場所"},
+{w:"部屋",r:"へや",m:"房間",pos:"名詞",e:"部屋はきれいです。",ez:"房間很乾淨。",c:"地方場所"},
+{w:"台所",r:"だいどころ",m:"廚房",pos:"名詞",e:"台所で料理します。",ez:"在廚房做菜。",c:"地方場所"},
+{w:"お風呂",r:"おふろ",m:"浴室/澡堂",pos:"名詞",e:"お風呂に入ります。",ez:"去洗澡。",c:"地方場所"},
+{w:"入口",r:"いりぐち",m:"入口",pos:"名詞",e:"入口はあちらです。",ez:"入口在那邊。",c:"地方場所"},
+// 交通 (20)
+{w:"電車",r:"でんしゃ",m:"電車",pos:"名詞",e:"電車で通勤しています。",ez:"搭電車通勤。",c:"交通運輸"},
+{w:"バス",r:"ばす",m:"公車",pos:"名詞",e:"バスに乗ります。",ez:"搭公車。",c:"交通運輸"},
+{w:"車",r:"くるま",m:"汽車",pos:"名詞",e:"車で行きましょう。",ez:"開車去吧。",c:"交通運輸"},
+{w:"飛行機",r:"ひこうき",m:"飛機",pos:"名詞",e:"飛行機に乗るのは楽しいです。",ez:"搭飛機很開心。",c:"交通運輸"},
+{w:"タクシー",r:"たくしー",m:"計程車",pos:"名詞",e:"タクシーを呼んでください。",ez:"請叫計程車。",c:"交通運輸"},
+{w:"自転車",r:"じてんしゃ",m:"腳踏車",pos:"名詞",e:"自転車で学校に行きます。",ez:"騎腳踏車去學校。",c:"交通運輸"},
+{w:"新幹線",r:"しんかんせん",m:"新幹線",pos:"名詞",e:"新幹線で大阪に行きます。",ez:"搭新幹線去大阪。",c:"交通運輸"},
+{w:"地下鉄",r:"ちかてつ",m:"地鐵",pos:"名詞",e:"地下鉄が便利です。",ez:"地鐵很方便。",c:"交通運輸"},
+{w:"切符",r:"きっぷ",m:"票",pos:"名詞",e:"切符を買いました。",ez:"買了票。",c:"交通運輸"},
+{w:"道",r:"みち",m:"路",pos:"名詞",e:"この道はまっすぐです。",ez:"這條路是直的。",c:"交通運輸"},
+{w:"右",r:"みぎ",m:"右邊",pos:"名詞",e:"右に曲がってください。",ez:"請右轉。",c:"交通運輸"},
+{w:"左",r:"ひだり",m:"左邊",pos:"名詞",e:"左に行ってください。",ez:"請往左走。",c:"交通運輸"},
+{w:"前",r:"まえ",m:"前面",pos:"名詞",e:"駅の前にあります。",ez:"在車站前面。",c:"交通運輸"},
+{w:"後ろ",r:"うしろ",m:"後面",pos:"名詞",e:"後ろを見てください。",ez:"請看後面。",c:"交通運輸"},
+{w:"上",r:"うえ",m:"上面",pos:"名詞",e:"テーブルの上にあります。",ez:"在桌子上面。",c:"交通運輸"},
+{w:"下",r:"した",m:"下面",pos:"名詞",e:"机の下にあります。",ez:"在桌子下面。",c:"交通運輸"},
+{w:"中",r:"なか",m:"裡面",pos:"名詞",e:"カバンの中に入れました。",ez:"放進包裡了。",c:"交通運輸"},
+{w:"外",r:"そと",m:"外面",pos:"名詞",e:"外は寒いです。",ez:"外面很冷。",c:"交通運輸"},
+{w:"隣",r:"となり",m:"旁邊",pos:"名詞",e:"隣の人は優しいです。",ez:"隔壁的人很親切。",c:"交通運輸"},
+{w:"地図",r:"ちず",m:"地圖",pos:"名詞",e:"地図を見せてください。",ez:"請給我看地圖。",c:"交通運輸"},
+// 天氣自然 (20)
+{w:"天気",r:"てんき",m:"天氣",pos:"名詞",e:"今日の天気はいいです。",ez:"今天天氣很好。",c:"天氣自然"},
+{w:"雨",r:"あめ",m:"雨",pos:"名詞",e:"雨が降っています。",ez:"在下雨。",c:"天氣自然"},
+{w:"雪",r:"ゆき",m:"雪",pos:"名詞",e:"雪が降りました。",ez:"下雪了。",c:"天氣自然"},
+{w:"風",r:"かぜ",m:"風",pos:"名詞",e:"風が強いです。",ez:"風很大。",c:"天氣自然"},
+{w:"太陽",r:"たいよう",m:"太陽",pos:"名詞",e:"太陽が出ています。",ez:"太陽出來了。",c:"天氣自然"},
+{w:"空",r:"そら",m:"天空",pos:"名詞",e:"空がきれいです。",ez:"天空很美。",c:"天氣自然"},
+{w:"雲",r:"くも",m:"雲",pos:"名詞",e:"雲がたくさんあります。",ez:"有很多雲。",c:"天氣自然"},
+{w:"海",r:"うみ",m:"海",pos:"名詞",e:"海で泳ぎたいです。",ez:"想在海裡游泳。",c:"天氣自然"},
+{w:"山",r:"やま",m:"山",pos:"名詞",e:"富士山に登りたいです。",ez:"想爬富士山。",c:"天氣自然"},
+{w:"川",r:"かわ",m:"河",pos:"名詞",e:"川で魚を釣ります。",ez:"在河裡釣魚。",c:"天氣自然"},
+{w:"森",r:"もり",m:"森林",pos:"名詞",e:"森を散歩しました。",ez:"在森林散步了。",c:"天氣自然"},
+{w:"桜",r:"さくら",m:"櫻花",pos:"名詞",e:"桜がきれいに咲いています。",ez:"櫻花開得很美。",c:"天氣自然"},
+{w:"花",r:"はな",m:"花",pos:"名詞",e:"花を買いました。",ez:"買了花。",c:"天氣自然"},
+{w:"木",r:"き",m:"樹",pos:"名詞",e:"大きい木があります。",ez:"有一棵大樹。",c:"天氣自然"},
+{w:"犬",r:"いぬ",m:"狗",pos:"名詞",e:"犬を飼っています。",ez:"養了狗。",c:"天氣自然"},
+{w:"猫",r:"ねこ",m:"貓",pos:"名詞",e:"猫は可愛いです。",ez:"貓很可愛。",c:"天氣自然"},
+{w:"鳥",r:"とり",m:"鳥",pos:"名詞",e:"鳥が鳴いています。",ez:"鳥在叫。",c:"天氣自然"},
+{w:"虫",r:"むし",m:"蟲",pos:"名詞",e:"虫が嫌いです。",ez:"討厭蟲子。",c:"天氣自然"},
+{w:"春",r:"はる",m:"春天",pos:"名詞",e:"春は暖かいです。",ez:"春天很暖和。",c:"天氣自然"},
+{w:"夏",r:"なつ",m:"夏天",pos:"名詞",e:"夏は暑いです。",ez:"夏天很熱。",c:"天氣自然"},
+// 生活日常 (40)
+{w:"電話",r:"でんわ",m:"電話",pos:"名詞",e:"電話をかけてもいいですか？",ez:"可以打電話嗎？",c:"生活日常"},
+{w:"携帯",r:"けいたい",m:"手機",pos:"名詞",e:"携帯を忘れました。",ez:"忘了帶手機。",c:"生活日常"},
+{w:"写真",r:"しゃしん",m:"照片",pos:"名詞",e:"写真を撮りましょう。",ez:"拍張照吧。",c:"生活日常"},
+{w:"テレビ",r:"てれび",m:"電視",pos:"名詞",e:"テレビを見ます。",ez:"看電視。",c:"生活日常"},
+{w:"パソコン",r:"ぱそこん",m:"電腦",pos:"名詞",e:"パソコンを使います。",ez:"用電腦。",c:"生活日常"},
+{w:"お金",r:"おかね",m:"錢",pos:"名詞",e:"お金が足りません。",ez:"錢不夠。",c:"生活日常"},
+{w:"時計",r:"とけい",m:"手錶/時鐘",pos:"名詞",e:"時計を見てください。",ez:"請看時鐘。",c:"生活日常"},
+{w:"傘",r:"かさ",m:"傘",pos:"名詞",e:"傘を持って行きましょう。",ez:"帶傘去吧。",c:"生活日常"},
+{w:"鍵",r:"かぎ",m:"鑰匙",pos:"名詞",e:"鍵をなくしました。",ez:"鑰匙弄丟了。",c:"生活日常"},
+{w:"財布",r:"さいふ",m:"錢包",pos:"名詞",e:"財布を忘れました。",ez:"忘了帶錢包。",c:"生活日常"},
+{w:"名前",r:"なまえ",m:"名字",pos:"名詞",e:"お名前は何ですか？",ez:"請問你的名字？",c:"生活日常"},
+{w:"仕事",r:"しごと",m:"工作",pos:"名詞",e:"仕事が忙しいです。",ez:"工作很忙。",c:"生活日常"},
+{w:"勉強",r:"べんきょう",m:"唸書",pos:"名詞",e:"日本語を勉強しています。",ez:"正在學日文。",c:"生活日常"},
+{w:"本",r:"ほん",m:"書",pos:"名詞",e:"本を読むのが好きです。",ez:"喜歡看書。",c:"生活日常"},
+{w:"映画",r:"えいが",m:"電影",pos:"名詞",e:"映画を見に行きましょう。",ez:"去看電影吧。",c:"生活日常"},
+{w:"音楽",r:"おんがく",m:"音樂",pos:"名詞",e:"音楽を聞くのが好きです。",ez:"喜歡聽音樂。",c:"生活日常"},
+{w:"旅行",r:"りょこう",m:"旅行",pos:"名詞",e:"日本に旅行したいです。",ez:"想去日本旅行。",c:"生活日常"},
+{w:"買い物",r:"かいもの",m:"購物",pos:"名詞",e:"買い物に行きましょう。",ez:"去買東西吧。",c:"生活日常"},
+{w:"散歩",r:"さんぽ",m:"散步",pos:"名詞",e:"犬と散歩します。",ez:"和狗散步。",c:"生活日常"},
+{w:"趣味",r:"しゅみ",m:"興趣",pos:"名詞",e:"趣味は何ですか？",ez:"興趣是什麼？",c:"生活日常"},
+{w:"色",r:"いろ",m:"顏色",pos:"名詞",e:"好きな色は何ですか？",ez:"喜歡什麼顏色？",c:"生活日常"},
+{w:"赤",r:"あか",m:"紅色",pos:"名詞",e:"赤いリンゴを買いました。",ez:"買了紅蘋果。",c:"生活日常"},
+{w:"青",r:"あお",m:"藍色",pos:"名詞",e:"空は青いです。",ez:"天空是藍色的。",c:"生活日常"},
+{w:"白",r:"しろ",m:"白色",pos:"名詞",e:"白い雲が浮かんでいます。",ez:"白雲飄浮著。",c:"生活日常"},
+{w:"黒",r:"くろ",m:"黑色",pos:"名詞",e:"黒い猫がいます。",ez:"有一隻黑貓。",c:"生活日常"},
+{w:"服",r:"ふく",m:"衣服",pos:"名詞",e:"新しい服を買いたい。",ez:"想買新衣服。",c:"生活日常"},
+{w:"靴",r:"くつ",m:"鞋子",pos:"名詞",e:"靴を脱いでください。",ez:"請脫鞋。",c:"生活日常"},
+{w:"椅子",r:"いす",m:"椅子",pos:"名詞",e:"椅子に座ってください。",ez:"請坐椅子。",c:"生活日常"},
+{w:"机",r:"つくえ",m:"桌子",pos:"名詞",e:"机の上に本があります。",ez:"桌上有書。",c:"生活日常"},
+{w:"窓",r:"まど",m:"窗戶",pos:"名詞",e:"窓を開けてください。",ez:"請開窗。",c:"生活日常"},
+{w:"ドア",r:"どあ",m:"門",pos:"名詞",e:"ドアを閉めてください。",ez:"請關門。",c:"生活日常"},
+{w:"ベッド",r:"べっど",m:"床",pos:"名詞",e:"ベッドで寝ます。",ez:"在床上睡覺。",c:"生活日常"},
+{w:"冷蔵庫",r:"れいぞうこ",m:"冰箱",pos:"名詞",e:"冷蔵庫に入れてください。",ez:"請放進冰箱。",c:"生活日常"},
+{w:"薬",r:"くすり",m:"藥",pos:"名詞",e:"薬を飲んでください。",ez:"請吃藥。",c:"生活日常"},
+{w:"医者",r:"いしゃ",m:"醫生",pos:"名詞",e:"医者に診てもらいましょう。",ez:"去看醫生吧。",c:"生活日常"},
+{w:"問題",r:"もんだい",m:"問題",pos:"名詞",e:"問題がありますか？",ez:"有問題嗎？",c:"生活日常"},
+{w:"答え",r:"こたえ",m:"答案",pos:"名詞",e:"答えを教えてください。",ez:"請告訴我答案。",c:"生活日常"},
+{w:"言葉",r:"ことば",m:"語言/詞彙",pos:"名詞",e:"日本語の言葉を覚えています。",ez:"正在記日語單字。",c:"生活日常"},
+{w:"意味",r:"いみ",m:"意思",pos:"名詞",e:"この言葉の意味は何ですか？",ez:"這個詞是什麼意思？",c:"生活日常"},
+{w:"漢字",r:"かんじ",m:"漢字",pos:"名詞",e:"漢字を書く練習をします。",ez:"練習寫漢字。",c:"生活日常"},
+// 副詞助詞 (30)
+{w:"とても",r:"とても",m:"非常",pos:"副詞",e:"とても嬉しいです。",ez:"非常高興。",c:"副詞助詞"},
+{w:"たくさん",r:"たくさん",m:"很多",pos:"副詞",e:"たくさん食べました。",ez:"吃了很多。",c:"副詞助詞"},
+{w:"少し",r:"すこし",m:"一點點",pos:"副詞",e:"少し待ってください。",ez:"請等一下。",c:"副詞助詞"},
+{w:"ちょっと",r:"ちょっと",m:"稍微",pos:"副詞",e:"ちょっといいですか？",ez:"方便一下嗎？",c:"副詞助詞"},
+{w:"もう",r:"もう",m:"已經",pos:"副詞",e:"もう食べましたか？",ez:"已經吃了嗎？",c:"副詞助詞"},
+{w:"まだ",r:"まだ",m:"還沒",pos:"副詞",e:"まだ終わっていません。",ez:"還沒結束。",c:"副詞助詞"},
+{w:"いつも",r:"いつも",m:"總是",pos:"副詞",e:"いつもありがとう。",ez:"總是謝謝你。",c:"副詞助詞"},
+{w:"時々",r:"ときどき",m:"有時候",pos:"副詞",e:"時々映画を見ます。",ez:"有時候看電影。",c:"副詞助詞"},
+{w:"全然",r:"ぜんぜん",m:"完全不",pos:"副詞",e:"全然分かりません。",ez:"完全不懂。",c:"副詞助詞"},
+{w:"たぶん",r:"たぶん",m:"大概",pos:"副詞",e:"たぶん大丈夫です。",ez:"大概沒問題。",c:"副詞助詞"},
+{w:"本当に",r:"ほんとうに",m:"真的",pos:"副詞",e:"本当に美味しいです。",ez:"真的很好吃。",c:"副詞助詞"},
+{w:"すぐ",r:"すぐ",m:"馬上",pos:"副詞",e:"すぐ行きます。",ez:"馬上去。",c:"副詞助詞"},
+{w:"ゆっくり",r:"ゆっくり",m:"慢慢地",pos:"副詞",e:"ゆっくり話してください。",ez:"請慢慢說。",c:"副詞助詞"},
+{w:"一緒に",r:"いっしょに",m:"一起",pos:"副詞",e:"一緒に行きましょう。",ez:"一起去吧。",c:"副詞助詞"},
+{w:"多分",r:"たぶん",m:"也許",pos:"副詞",e:"多分雨が降るでしょう。",ez:"也許會下雨吧。",c:"副詞助詞"},
+{w:"初めて",r:"はじめて",m:"第一次",pos:"副詞",e:"初めて日本に来ました。",ez:"第一次來日本。",c:"副詞助詞"},
+{w:"特に",r:"とくに",m:"特別是",pos:"副詞",e:"特に寿司が好きです。",ez:"特別喜歡壽司。",c:"副詞助詞"},
+{w:"もちろん",r:"もちろん",m:"當然",pos:"副詞",e:"もちろん行きますよ。",ez:"當然去啊。",c:"副詞助詞"},
+{w:"だから",r:"だから",m:"所以",pos:"接續詞",e:"疲れた、だから休みます。",ez:"累了，所以休息。",c:"副詞助詞"},
+{w:"でも",r:"でも",m:"但是",pos:"接續詞",e:"行きたい、でも忙しい。",ez:"想去，但是很忙。",c:"副詞助詞"},
+{w:"そして",r:"そして",m:"然後",pos:"接續詞",e:"朝ご飯を食べて、そして学校に行きます。",ez:"吃了早餐，然後去學校。",c:"副詞助詞"},
+{w:"それから",r:"それから",m:"接著",pos:"接續詞",e:"映画を見て、それからご飯を食べました。",ez:"看了電影，接著吃了飯。",c:"副詞助詞"},
+{w:"しかし",r:"しかし",m:"然而",pos:"接續詞",e:"勉強しました、しかし落ちました。",ez:"有唸書，然而還是沒考過。",c:"副詞助詞"},
+{w:"もし",r:"もし",m:"如果",pos:"副詞",e:"もし暇なら、一緒に行きませんか？",ez:"如果有空的話，要不要一起去？",c:"副詞助詞"},
+{w:"絶対",r:"ぜったい",m:"絕對",pos:"副詞",e:"絶対に諦めない。",ez:"絕對不放棄。",c:"副詞助詞"},
+{w:"やっぱり",r:"やっぱり",m:"果然",pos:"副詞",e:"やっぱりそうだったんだ。",ez:"果然是那樣啊。",c:"副詞助詞"},
+{w:"結構",r:"けっこう",m:"相當/不用了",pos:"副詞",e:"結構美味しいです。",ez:"相當好吃。",c:"副詞助詞"},
+{w:"なかなか",r:"なかなか",m:"相當/怎麼也不",pos:"副詞",e:"なかなか上手ですね。",ez:"相當厲害呢。",c:"副詞助詞"},
+{w:"必ず",r:"かならず",m:"一定",pos:"副詞",e:"必ず来てください。",ez:"請一定要來。",c:"副詞助詞"},
+{w:"ほとんど",r:"ほとんど",m:"幾乎",pos:"副詞",e:"ほとんど終わりました。",ez:"幾乎結束了。",c:"副詞助詞"},
+// 描述名詞 (30)
+{w:"世界",r:"せかい",m:"世界",pos:"名詞",e:"世界は広いです。",ez:"世界很大。",c:"描述名詞"},
+{w:"国",r:"くに",m:"國家",pos:"名詞",e:"どの国から来ましたか？",ez:"你從哪個國家來的？",c:"描述名詞"},
+{w:"日本",r:"にほん",m:"日本",pos:"名詞",e:"日本が大好きです。",ez:"最喜歡日本。",c:"描述名詞"},
+{w:"日本語",r:"にほんご",m:"日語",pos:"名詞",e:"日本語を勉強しています。",ez:"正在學日語。",c:"描述名詞"},
+{w:"英語",r:"えいご",m:"英語",pos:"名詞",e:"英語が話せますか？",ez:"你會說英語嗎？",c:"描述名詞"},
+{w:"先生",r:"せんせい",m:"老師",pos:"名詞",e:"先生に聞きました。",ez:"問了老師。",c:"描述名詞"},
+{w:"学生",r:"がくせい",m:"學生",pos:"名詞",e:"私は学生です。",ez:"我是學生。",c:"描述名詞"},
+{w:"夢",r:"ゆめ",m:"夢/夢想",pos:"名詞",e:"私の夢は日本に住むことです。",ez:"我的夢想是住在日本。",c:"描述名詞"},
+{w:"気持ち",r:"きもち",m:"心情/感覺",pos:"名詞",e:"気持ちがいいですね。",ez:"心情真好呢。",c:"描述名詞"},
+{w:"天気予報",r:"てんきよほう",m:"天氣預報",pos:"名詞",e:"天気予報を見ましたか？",ez:"看天氣預報了嗎？",c:"描述名詞"},
+{w:"約束",r:"やくそく",m:"約定",pos:"名詞",e:"約束を守ってください。",ez:"請遵守約定。",c:"描述名詞"},
+{w:"練習",r:"れんしゅう",m:"練習",pos:"名詞",e:"毎日練習します。",ez:"每天練習。",c:"描述名詞"},
+{w:"経験",r:"けいけん",m:"經驗",pos:"名詞",e:"いい経験になりました。",ez:"成為了好的經驗。",c:"描述名詞"},
+{w:"心配",r:"しんぱい",m:"擔心",pos:"名詞",e:"心配しないでください。",ez:"請不要擔心。",c:"描述名詞"},
+{w:"準備",r:"じゅんび",m:"準備",pos:"名詞",e:"準備ができました。",ez:"準備好了。",c:"描述名詞"},
+{w:"予定",r:"よてい",m:"預定/計劃",pos:"名詞",e:"今週の予定は？",ez:"這週的計劃是？",c:"描述名詞"},
+{w:"計画",r:"けいかく",m:"計劃",pos:"名詞",e:"旅行の計画を立てましょう。",ez:"制定旅行計劃吧。",c:"描述名詞"},
+{w:"理由",r:"りゆう",m:"理由",pos:"名詞",e:"理由を教えてください。",ez:"請告訴我理由。",c:"描述名詞"},
+{w:"場所",r:"ばしょ",m:"地方",pos:"名詞",e:"集合場所はどこですか？",ez:"集合地點在哪裡？",c:"描述名詞"},
+{w:"天気",r:"てんき",m:"天氣",pos:"名詞",e:"明日の天気はどうですか？",ez:"明天天氣怎麼樣？",c:"描述名詞"},
+{w:"季節",r:"きせつ",m:"季節",pos:"名詞",e:"好きな季節は春です。",ez:"喜歡的季節是春天。",c:"描述名詞"},
+{w:"文化",r:"ぶんか",m:"文化",pos:"名詞",e:"日本の文化に興味があります。",ez:"對日本文化有興趣。",c:"描述名詞"},
+{w:"社会",r:"しゃかい",m:"社會",pos:"名詞",e:"社会のルールを守りましょう。",ez:"遵守社會規則吧。",c:"描述名詞"},
+{w:"歴史",r:"れきし",m:"歷史",pos:"名詞",e:"日本の歴史は面白いです。",ez:"日本歷史很有趣。",c:"描述名詞"},
+{w:"将来",r:"しょうらい",m:"將來",pos:"名詞",e:"将来何になりたいですか？",ez:"將來想成為什麼？",c:"描述名詞"},
+{w:"面白い",r:"おもしろい",m:"有趣的",pos:"形容詞",e:"この映画は面白いです。",ez:"這部電影很有趣。",c:"描述名詞"},
+{w:"つまらない",r:"つまらない",m:"無聊的",pos:"形容詞",e:"この本はつまらないです。",ez:"這本書很無聊。",c:"描述名詞"},
+{w:"すごい",r:"すごい",m:"厲害的",pos:"形容詞",e:"すごいですね！",ez:"好厲害！",c:"描述名詞"},
+{w:"素晴らしい",r:"すばらしい",m:"太棒了",pos:"形容詞",e:"素晴らしい景色です。",ez:"太棒的風景了。",c:"描述名詞"},
+{w:"優しい",r:"やさしい",m:"溫柔的",pos:"形容詞",e:"彼はとても優しいです。",ez:"他非常溫柔。",c:"描述名詞"}
+];
+
+// ═══════════════════════════════════════════════
+// DATA: 150 PHRASES
+// ═══════════════════════════════════════════════
+const PHRASES=[
+// 日常寒暄 (25)
+{p:"お元気ですか",r:"おげんきですか",m:"你好嗎",e:"お元気ですか？最近どうですか？",ez:"你好嗎？最近怎麼樣？",c:"日常寒暄"},
+{p:"おかげさまで",r:"おかげさまで",m:"托您的福",e:"おかげさまで元気です。",ez:"托您的福，我很好。",c:"日常寒暄"},
+{p:"いってきます",r:"いってきます",m:"我出門了",e:"いってきます！行ってきますね。",ez:"我出門了！我走了喔。",c:"日常寒暄"},
+{p:"お先に失礼します",r:"おさきにしつれいします",m:"我先告辭了",e:"お先に失礼します、お疲れ様でした。",ez:"我先走了，大家辛苦了。",c:"日常寒暄"},
+{p:"ご無沙汰しております",r:"ごぶさたしております",m:"久疏問候",e:"ご無沙汰しております、お変わりありませんか？",ez:"好久沒聯繫了，您一切還好嗎？",c:"日常寒暄"},
+{p:"気をつけて",r:"きをつけて",m:"小心/注意安全",e:"気をつけて帰ってください。",ez:"回去路上小心。",c:"日常寒暄"},
+{p:"お世話になっています",r:"おせわになっています",m:"承蒙關照",e:"いつもお世話になっています。",ez:"一直承蒙您的關照。",c:"日常寒暄"},
+{p:"よろしくお願いします",r:"よろしくおねがいします",m:"請多多指教",e:"初めまして、よろしくお願いします。",ez:"初次見面，請多多指教。",c:"日常寒暄"},
+{p:"お待たせしました",r:"おまたせしました",m:"讓您久等了",e:"お待たせしました、どうぞ。",ez:"讓您久等了，請。",c:"日常寒暄"},
+{p:"どうぞよろしく",r:"どうぞよろしく",m:"請多關照",e:"新入社員です、どうぞよろしく。",ez:"我是新員工，請多關照。",c:"日常寒暄"},
+{p:"それはよかった",r:"それはよかった",m:"那太好了",e:"合格したの？それはよかった！",ez:"考上了？那太好了！",c:"日常寒暄"},
+{p:"お疲れ様でした",r:"おつかれさまでした",m:"辛苦了",e:"今日もお疲れ様でした。",ez:"今天也辛苦了。",c:"日常寒暄"},
+{p:"ありがとうございます",r:"ありがとうございます",m:"非常感謝",e:"ご親切にありがとうございます。",ez:"感謝您的好意。",c:"日常寒暄"},
+{p:"申し訳ありません",r:"もうしわけありません",m:"非常抱歉",e:"遅れて申し訳ありません。",ez:"遲到了非常抱歉。",c:"日常寒暄"},
+{p:"ごめんください",r:"ごめんください",m:"有人在嗎",e:"ごめんください、誰かいますか？",ez:"有人在嗎？",c:"日常寒暄"},
+{p:"お久しぶりです",r:"おひさしぶりです",m:"好久不見",e:"お久しぶりです、お変わりないですか？",ez:"好久不見，您一切安好嗎？",c:"日常寒暄"},
+{p:"おめでとうございます",r:"おめでとうございます",m:"恭喜",e:"ご結婚おめでとうございます。",ez:"恭喜結婚。",c:"日常寒暄"},
+{p:"お大事にしてください",r:"おだいじにしてください",m:"請好好保重",e:"風邪ですか？お大事にしてください。",ez:"感冒了嗎？請好好保重。",c:"日常寒暄"},
+{p:"どうぞお入りください",r:"どうぞおはいりください",m:"請進",e:"どうぞお入りください、お茶を出しますね。",ez:"請進，我泡茶給您。",c:"日常寒暄"},
+{p:"失礼ですが",r:"しつれいですが",m:"冒昧問一下",e:"失礼ですが、お名前は？",ez:"冒昧問一下，您的名字是？",c:"日常寒暄"},
+{p:"ちょっとすみません",r:"ちょっとすみません",m:"不好意思打擾一下",e:"ちょっとすみません、質問があります。",ez:"不好意思打擾一下，我有問題。",c:"日常寒暄"},
+{p:"お邪魔します",r:"おじゃまします",m:"打擾了（進入別人家時）",e:"お邪魔します、靴を脱ぎますね。",ez:"打擾了，我脫鞋了。",c:"日常寒暄"},
+{p:"楽しみにしています",r:"たのしみにしています",m:"很期待",e:"旅行を楽しみにしています。",ez:"很期待旅行。",c:"日常寒暄"},
+{p:"無理しないでね",r:"むりしないでね",m:"不要太勉強自己",e:"体調悪いなら無理しないでね。",ez:"身體不好的話不要太勉強自己。",c:"日常寒暄"},
+{p:"何でもない",r:"なんでもない",m:"沒什麼事",e:"大丈夫、何でもないよ。",ez:"沒關係，沒什麼事。",c:"日常寒暄"},
+// 餐廳用語 (20)
+{p:"注文お願いします",r:"ちゅうもんおねがいします",m:"我要點餐",e:"すみません、注文お願いします。",ez:"不好意思，我要點餐。",c:"餐廳用語"},
+{p:"メニューをください",r:"めにゅーをください",m:"請給我菜單",e:"すみません、メニューをください。",ez:"不好意思，請給我菜單。",c:"餐廳用語"},
+{p:"おすすめは何ですか",r:"おすすめはなんですか",m:"推薦什麼",e:"おすすめは何ですか？",ez:"推薦什麼呢？",c:"餐廳用語"},
+{p:"お会計お願いします",r:"おかいけいおねがいします",m:"請結帳",e:"お会計お願いします。",ez:"請幫我結帳。",c:"餐廳用語"},
+{p:"別々でお願いします",r:"べつべつでおねがいします",m:"請分開算",e:"お会計は別々でお願いします。",ez:"帳單請分開算。",c:"餐廳用語"},
+{p:"これは何ですか",r:"これはなんですか",m:"這是什麼",e:"すみません、これは何ですか？",ez:"不好意思，這是什麼？",c:"餐廳用語"},
+{p:"もう一つください",r:"もうひとつください",m:"請再給我一個",e:"美味しいので、もう一つください。",ez:"很好吃，請再給我一個。",c:"餐廳用語"},
+{p:"アレルギーがあります",r:"あれるぎーがあります",m:"我有過敏",e:"卵アレルギーがあります。",ez:"我對雞蛋過敏。",c:"餐廳用語"},
+{p:"テイクアウトできますか",r:"ていくあうとできますか",m:"可以外帶嗎",e:"これ、テイクアウトできますか？",ez:"這個可以外帶嗎？",c:"餐廳用語"},
+{p:"辛くしないでください",r:"からくしないでください",m:"請不要辣",e:"辛くしないでください。",ez:"請不要做辣的。",c:"餐廳用語"},
+{p:"ご馳走様でした",r:"ごちそうさまでした",m:"多謝款待",e:"とても美味しかったです、ご馳走様でした。",ez:"非常好吃，多謝款待。",c:"餐廳用語"},
+{p:"予約したいのですが",r:"よやくしたいのですが",m:"我想預約",e:"今夜七時に予約したいのですが。",ez:"想預約今晚七點。",c:"餐廳用語"},
+{p:"二名でお願いします",r:"にめいでおねがいします",m:"兩位",e:"二名でお願いします。",ez:"兩位，麻煩了。",c:"餐廳用語"},
+{p:"窓際の席をお願いします",r:"まどぎわのせきをおねがいします",m:"請給我靠窗的座位",e:"できれば窓際の席をお願いします。",ez:"可以的話請給我靠窗的座位。",c:"餐廳用語"},
+{p:"お水をお願いします",r:"おみずをおねがいします",m:"請給我水",e:"お水をお願いします。",ez:"請給我水。",c:"餐廳用語"},
+{p:"これをください",r:"これをください",m:"請給我這個",e:"じゃあ、これをください。",ez:"那，請給我這個。",c:"餐廳用語"},
+{p:"カードで払えますか",r:"かーどではらえますか",m:"可以刷卡嗎",e:"カードで払えますか？",ez:"可以用信用卡付嗎？",c:"餐廳用語"},
+{p:"持ち帰りでお願いします",r:"もちかえりでおねがいします",m:"外帶",e:"持ち帰りでお願いします。",ez:"我要外帶。",c:"餐廳用語"},
+{p:"ここで食べます",r:"ここでたべます",m:"內用",e:"ここで食べます。",ez:"在這裡吃。",c:"餐廳用語"},
+{p:"量を少なめにしてください",r:"りょうをすくなめにしてください",m:"請少一點",e:"ご飯の量を少なめにしてください。",ez:"飯量請少一點。",c:"餐廳用語"},
+// 購物用語 (15)
+{p:"いくらですか",r:"いくらですか",m:"多少錢",e:"これはいくらですか？",ez:"這個多少錢？",c:"購物用語"},
+{p:"試着してもいいですか",r:"しちゃくしてもいいですか",m:"可以試穿嗎",e:"この服、試着してもいいですか？",ez:"這件衣服可以試穿嗎？",c:"購物用語"},
+{p:"もう少し安くなりませんか",r:"もうすこしやすくなりませんか",m:"可以再便宜一點嗎",e:"もう少し安くなりませんか？",ez:"可以再便宜一點嗎？",c:"購物用語"},
+{p:"他の色はありますか",r:"ほかのいろはありますか",m:"有其他顏色嗎",e:"他の色はありますか？",ez:"有其他顏色嗎？",c:"購物用語"},
+{p:"サイズが合いません",r:"さいずがあいません",m:"尺寸不合",e:"これはサイズが合いません。",ez:"這個尺寸不合。",c:"購物用語"},
+{p:"見ているだけです",r:"みているだけです",m:"只是看看",e:"ありがとう、見ているだけです。",ez:"謝謝，只是看看。",c:"購物用語"},
+{p:"包んでください",r:"つつんでください",m:"請包裝",e:"プレゼント用に包んでください。",ez:"請用禮物包裝包起來。",c:"購物用語"},
+{p:"袋をもらえますか",r:"ふくろをもらえますか",m:"可以給我袋子嗎",e:"すみません、袋をもらえますか？",ez:"不好意思，可以給我袋子嗎？",c:"購物用語"},
+{p:"レシートをください",r:"れしーとをください",m:"請給我收據",e:"レシートをください。",ez:"請給我收據。",c:"購物用語"},
+{p:"返品できますか",r:"へんぴんできますか",m:"可以退貨嗎",e:"これ、返品できますか？",ez:"這個可以退貨嗎？",c:"購物用語"},
+{p:"免税になりますか",r:"めんぜいになりますか",m:"可以免稅嗎",e:"パスポートがあれば免税になりますか？",ez:"有護照的話可以免稅嗎？",c:"購物用語"},
+{p:"クレジットカードは使えますか",r:"くれじっとかーどはつかえますか",m:"可以用信用卡嗎",e:"クレジットカードは使えますか？",ez:"可以用信用卡嗎？",c:"購物用語"},
+{p:"おつりをください",r:"おつりをください",m:"請找我零錢",e:"おつりをください。",ez:"請找我零錢。",c:"購物用語"},
+{p:"ポイントカードはありますか",r:"ぽいんとかーどはありますか",m:"有集點卡嗎",e:"ポイントカードはありますか？",ez:"有集點卡嗎？",c:"購物用語"},
+{p:"これにします",r:"これにします",m:"我要這個",e:"じゃあ、これにします。",ez:"那，我要這個。",c:"購物用語"},
+// 交通用語 (15)
+{p:"すみません、道を教えてください",r:"すみません、みちをおしえてください",m:"不好意思請告訴我路",e:"すみません、駅への道を教えてください。",ez:"不好意思，請告訴我去車站的路。",c:"交通用語"},
+{p:"次の電車は何時ですか",r:"つぎのでんしゃはなんじですか",m:"下一班電車幾點",e:"次の電車は何時ですか？",ez:"下一班電車幾點？",c:"交通用語"},
+{p:"この電車は〜に止まりますか",r:"このでんしゃは〜にとまりますか",m:"這班車停〜嗎",e:"この電車は東京駅に止まりますか？",ez:"這班車停東京站嗎？",c:"交通用語"},
+{p:"片道でお願いします",r:"かたみちでおねがいします",m:"單程票",e:"大阪まで片道でお願いします。",ez:"到大阪單程票。",c:"交通用語"},
+{p:"往復でお願いします",r:"おうふくでおねがいします",m:"來回票",e:"京都まで往復でお願いします。",ez:"到京都來回票。",c:"交通用語"},
+{p:"乗り換えはありますか",r:"のりかえはありますか",m:"需要轉車嗎",e:"渋谷まで乗り換えはありますか？",ez:"到涉谷需要轉車嗎？",c:"交通用語"},
+{p:"ここで降ります",r:"ここでおります",m:"我在這裡下車",e:"すみません、ここで降ります。",ez:"不好意思，我在這裡下車。",c:"交通用語"},
+{p:"〜までどのくらいかかりますか",r:"〜までどのくらいかかりますか",m:"到〜要多久",e:"空港までどのくらいかかりますか？",ez:"到機場要多久？",c:"交通用語"},
+{p:"タクシーを呼んでください",r:"たくしーをよんでください",m:"請叫計程車",e:"タクシーを呼んでもらえますか？",ez:"可以幫我叫計程車嗎？",c:"交通用語"},
+{p:"〜に行きたいのですが",r:"〜にいきたいのですが",m:"我想去〜",e:"東京タワーに行きたいのですが。",ez:"我想去東京鐵塔。",c:"交通用語"},
+{p:"この席は空いていますか",r:"このせきはあいていますか",m:"這個位子有人坐嗎",e:"すみません、この席は空いていますか？",ez:"不好意思，這個位子有人坐嗎？",c:"交通用語"},
+{p:"出口はどこですか",r:"でぐちはどこですか",m:"出口在哪裡",e:"出口はどこですか？",ez:"出口在哪裡？",c:"交通用語"},
+{p:"終電は何時ですか",r:"しゅうでんはなんじですか",m:"末班車幾點",e:"終電は何時ですか？",ez:"末班車幾點？",c:"交通用語"},
+{p:"道に迷いました",r:"みちにまよいました",m:"我迷路了",e:"すみません、道に迷いました。",ez:"不好意思，我迷路了。",c:"交通用語"},
+{p:"ここはどこですか",r:"ここはどこですか",m:"這裡是哪裡",e:"すみません、ここはどこですか？",ez:"不好意思，這裡是哪裡？",c:"交通用語"},
+// 請求許可 (15)
+{p:"〜してもいいですか",r:"〜してもいいですか",m:"可以做〜嗎",e:"写真を撮ってもいいですか？",ez:"可以拍照嗎？",c:"請求許可"},
+{p:"〜していただけますか",r:"〜していただけますか",m:"可以幫我〜嗎",e:"説明していただけますか？",ez:"可以幫我說明嗎？",c:"請求許可"},
+{p:"お願いがあるのですが",r:"おねがいがあるのですが",m:"我有個請求",e:"お願いがあるのですが、聞いてもらえますか？",ez:"我有個請求，可以聽我說嗎？",c:"請求許可"},
+{p:"手伝ってもらえますか",r:"てつだってもらえますか",m:"可以幫我嗎",e:"ちょっと手伝ってもらえますか？",ez:"可以幫我一下嗎？",c:"請求許可"},
+{p:"もう一度言ってください",r:"もういちどいってください",m:"請再說一次",e:"すみません、もう一度言ってください。",ez:"不好意思，請再說一次。",c:"請求許可"},
+{p:"ゆっくり話してください",r:"ゆっくりはなしてください",m:"請慢慢說",e:"日本語が下手なので、ゆっくり話してください。",ez:"我日語不好，請慢慢說。",c:"請求許可"},
+{p:"書いてもらえますか",r:"かいてもらえますか",m:"可以幫我寫嗎",e:"住所を書いてもらえますか？",ez:"可以幫我寫地址嗎？",c:"請求許可"},
+{p:"教えていただけますか",r:"おしえていただけますか",m:"可以教我嗎",e:"使い方を教えていただけますか？",ez:"可以教我用法嗎？",c:"請求許可"},
+{p:"ここに座ってもいいですか",r:"ここにすわってもいいですか",m:"可以坐這裡嗎",e:"すみません、ここに座ってもいいですか？",ez:"不好意思，可以坐這裡嗎？",c:"請求許可"},
+{p:"少し待ってください",r:"すこしまってください",m:"請稍等",e:"少し待ってください、すぐ戻ります。",ez:"請稍等，馬上回來。",c:"請求許可"},
+{p:"Wi-Fiはありますか",r:"わいふぁいはありますか",m:"有Wi-Fi嗎",e:"すみません、Wi-Fiはありますか？",ez:"不好意思，有Wi-Fi嗎？",c:"請求許可"},
+{p:"トイレを借りてもいいですか",r:"といれをかりてもいいですか",m:"可以借用廁所嗎",e:"トイレを借りてもいいですか？",ez:"可以借用廁所嗎？",c:"請求許可"},
+{p:"電話を借りてもいいですか",r:"でんわをかりてもいいですか",m:"可以借用電話嗎",e:"電話を借りてもいいですか？",ez:"可以借用電話嗎？",c:"請求許可"},
+{p:"荷物を預かってもらえますか",r:"にもつをあずかってもらえますか",m:"可以幫我寄放行李嗎",e:"荷物を預かってもらえますか？",ez:"可以幫我寄放行李嗎？",c:"請求許可"},
+{p:"日本語で話してもいいですか",r:"にほんごではなしてもいいですか",m:"可以用日語說嗎",e:"日本語で話してもいいですか？",ez:"可以用日語說嗎？",c:"請求許可"},
+// 表達感受 (15)
+{p:"楽しかったです",r:"たのしかったです",m:"很開心",e:"今日は楽しかったです。",ez:"今天很開心。",c:"表達感受"},
+{p:"残念です",r:"ざんねんです",m:"好可惜",e:"行けなくて残念です。",ez:"不能去好可惜。",c:"表達感受"},
+{p:"びっくりしました",r:"びっくりしました",m:"嚇了一跳",e:"突然現れてびっくりしました。",ez:"突然出現嚇了一跳。",c:"表達感受"},
+{p:"感動しました",r:"かんどうしました",m:"很感動",e:"映画を見て感動しました。",ez:"看了電影很感動。",c:"表達感受"},
+{p:"がっかりしました",r:"がっかりしました",m:"很失望",e:"結果を聞いてがっかりしました。",ez:"聽到結果很失望。",c:"表達感受"},
+{p:"安心しました",r:"あんしんしました",m:"放心了",e:"無事で安心しました。",ez:"平安無事就放心了。",c:"表達感受"},
+{p:"困っています",r:"こまっています",m:"正在困擾",e:"道が分からなくて困っています。",ez:"不知道路很困擾。",c:"表達感受"},
+{p:"嬉しいです",r:"うれしいです",m:"很高興",e:"プレゼントをもらって嬉しいです。",ez:"收到禮物很高興。",c:"表達感受"},
+{p:"疲れました",r:"つかれました",m:"累了",e:"今日は本当に疲れました。",ez:"今天真的累了。",c:"表達感受"},
+{p:"お腹がすきました",r:"おなかがすきました",m:"肚子餓了",e:"お腹がすきました、何か食べましょう。",ez:"肚子餓了，吃點什麼吧。",c:"表達感受"},
+{p:"のどが渇きました",r:"のどがかわきました",m:"口渴了",e:"のどが渇きました、水をください。",ez:"口渴了，請給我水。",c:"表達感受"},
+{p:"恥ずかしいです",r:"はずかしいです",m:"好丟臉",e:"間違えて恥ずかしいです。",ez:"搞錯了好丟臉。",c:"表達感受"},
+{p:"信じられません",r:"しんじられません",m:"不敢相信",e:"合格した？信じられません！",ez:"考上了？不敢相信！",c:"表達感受"},
+{p:"懐かしいです",r:"なつかしいです",m:"好懷念",e:"この歌は懐かしいです。",ez:"這首歌好懷念。",c:"表達感受"},
+{p:"ストレスがたまっています",r:"すとれすがたまっています",m:"壓力很大",e:"最近ストレスがたまっています。",ez:"最近壓力很大。",c:"表達感受"},
+// 旅遊用語 (15)
+{p:"チェックインお願いします",r:"ちぇっくいんおねがいします",m:"我要辦理入住",e:"チェックインお願いします、予約した田中です。",ez:"我要辦入住，預約的田中。",c:"旅遊用語"},
+{p:"写真を撮ってもらえますか",r:"しゃしんをとってもらえますか",m:"可以幫我拍照嗎",e:"すみません、写真を撮ってもらえますか？",ez:"不好意思，可以幫我拍照嗎？",c:"旅遊用語"},
+{p:"おすすめの観光地はどこですか",r:"おすすめのかんこうちはどこですか",m:"推薦的觀光景點是哪裡",e:"おすすめの観光地はどこですか？",ez:"推薦的觀光景點是哪裡？",c:"旅遊用語"},
+{p:"荷物を預けたいのですが",r:"にもつをあずけたいのですが",m:"我想寄放行李",e:"荷物を預けたいのですが、できますか？",ez:"我想寄放行李，可以嗎？",c:"旅遊用語"},
+{p:"チェックアウトは何時ですか",r:"ちぇっくあうとはなんじですか",m:"退房時間是幾點",e:"チェックアウトは何時ですか？",ez:"退房時間是幾點？",c:"旅遊用語"},
+{p:"両替できますか",r:"りょうがえできますか",m:"可以換錢嗎",e:"ドルから円に両替できますか？",ez:"可以從美元換成日圓嗎？",c:"旅遊用語"},
+{p:"タオルをもう一枚ください",r:"たおるをもういちまいください",m:"請再給我一條毛巾",e:"タオルをもう一枚ください。",ez:"請再給我一條毛巾。",c:"旅遊用語"},
+{p:"エアコンが壊れています",r:"えあこんがこわれています",m:"冷氣壞了",e:"部屋のエアコンが壊れています。",ez:"房間的冷氣壞了。",c:"旅遊用語"},
+{p:"入場料はいくらですか",r:"にゅうじょうりょうはいくらですか",m:"入場費多少",e:"入場料はいくらですか？",ez:"入場費多少？",c:"旅遊用語"},
+{p:"日本語のガイドはありますか",r:"にほんごのがいどはありますか",m:"有日語導覽嗎",e:"日本語のガイドはありますか？",ez:"有日語導覽嗎？",c:"旅遊用語"},
+{p:"何時まで開いていますか",r:"なんじまであいていますか",m:"營業到幾點",e:"この店は何時まで開いていますか？",ez:"這家店營業到幾點？",c:"旅遊用語"},
+{p:"近くにコンビニはありますか",r:"ちかくにこんびにはありますか",m:"附近有便利商店嗎",e:"近くにコンビニはありますか？",ez:"附近有便利商店嗎？",c:"旅遊用語"},
+{p:"お土産を買いたいです",r:"おみやげをかいたいです",m:"想買伴手禮",e:"家族にお土産を買いたいです。",ez:"想買伴手禮給家人。",c:"旅遊用語"},
+{p:"日本で一番有名な場所はどこですか",r:"にほんでいちばんゆうめいなばしょはどこですか",m:"日本最有名的地方是哪裡",e:"日本で一番有名な場所はどこですか？",ez:"日本最有名的地方是哪裡？",c:"旅遊用語"},
+{p:"助けてください",r:"たすけてください",m:"請幫幫我",e:"すみません、助けてください！",ez:"不好意思，請幫幫我！",c:"旅遊用語"}
+];
+
+// ═══════════════════════════════════════════════
+// APP LOGIC
+// ═══════════════════════════════════════════════
+const SETTINGS_KEY='jp90_settings',STATE_KEY='jp90_state';
+const defaultSettings={autoSpeak:true,slowSpeak:false,dailyWords:10,dailyPhrases:5,showFurigana:true};
+let settings={...defaultSettings,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};
+let state=JSON.parse(localStorage.getItem(STATE_KEY)||'null')||{startDate:new Date().toISOString().slice(0,10),learned:[],learnedP:[],favWords:[],favPhrases:[],srs:{},checkins:[],streak:0,lastCheckin:'',todayWords:[],todayPhrases:[],todayDate:'',quizDone:false,reviewCount:0};
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}
+function saveState(){localStorage.setItem(STATE_KEY,JSON.stringify(state))}
+function getDayNum(){const s=new Date(state.startDate),n=new Date();n.setHours(0,0,0,0);s.setHours(0,0,0,0);return Math.max(1,Math.min(90,Math.floor((n-s)/864e5)+1))}
+function getTodayStr(){return new Date().toISOString().slice(0,10)}
+function ensureTodayAssignment(){const t=getTodayStr();if(state.todayDate===t)return;state.todayDate=t;const dw=parseInt(settings.dailyWords)||10,dp=parseInt(settings.dailyPhrases)||5,di=getDayNum()-1;const ws=(di*dw)%WORDS.length;state.todayWords=[];for(let i=0;i<dw;i++)state.todayWords.push((ws+i)%WORDS.length);const ps=(di*dp)%PHRASES.length;state.todayPhrases=[];for(let i=0;i<dp;i++)state.todayPhrases.push((ps+i)%PHRASES.length);saveState()}
+
+function speak(text){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';u.rate=settings.slowSpeak?0.6:1;const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ja'));if(v)u.voice=v;speechSynthesis.speak(u)}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+
+function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const map={home:'v-home',words:'v-words',phrases:'v-phrases',flip:'v-flip',triple:'v-triple',quiz:'v-quiz',plan:'v-plan',fav:'v-fav',settings:'v-settings'};const el=document.getElementById(map[name]);if(el)el.classList.add('active');const navN=['home','flip','triple','plan','fav','settings'];const idx=navN.indexOf(name);if(idx>=0)document.querySelectorAll('.nav-btn')[idx].classList.add('active');if(name==='home')renderHome();if(name==='words')renderWords();if(name==='phrases')renderPhrases();if(name==='flip')initFlip();if(name==='triple')initTriple();if(name==='plan')renderPlan();if(name==='fav')renderFav();if(name==='settings')renderSettings()}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function confetti(){const w=document.createElement('div');w.className='confetti-wrap';document.body.appendChild(w);const c=['#e05252','#f87171','#10b981','#fcd34d','#3b82f6','#a78bfa'];for(let i=0;i<40;i++){const p=document.createElement('div');p.className='confetti-piece';p.style.left=Math.random()*100+'%';p.style.background=c[Math.floor(Math.random()*c.length)];p.style.animationDelay=Math.random()*0.5+'s';w.appendChild(p)}setTimeout(()=>w.remove(),2000)}
+
+function renderHome(){ensureTodayAssignment();const day=getDayNum(),h=new Date().getHours();document.getElementById('greeting').textContent=h<12?'おはよう！早安！':h<18?'こんにちは！午安！':'こんばんは！晚安！';document.getElementById('homeTitle').textContent=`第${day}天・一起學日語 🗾`;document.getElementById('dayNum').textContent=`第${day}天`;document.getElementById('streakNum').textContent=state.streak;const dw=state.todayWords.length,dp=state.todayPhrases.length;const lw=state.todayWords.filter(i=>state.learned.includes(i)).length,lp=state.todayPhrases.filter(i=>state.learnedP.includes(i)).length;document.getElementById('hpW').style.width=(dw?lw/dw*100:0)+'%';document.getElementById('hpWv').textContent=lw+'/'+dw;document.getElementById('hpP').style.width=(dp?lp/dp*100:0)+'%';document.getElementById('hpPv').textContent=lp+'/'+dp;document.getElementById('hpR').style.width=Math.min(100,state.reviewCount*10)+'%';document.getElementById('hpRv').textContent=state.reviewCount;document.getElementById('tcsw').textContent=`今日 ${dw} 個`;document.getElementById('tcsp').textContent=`今日 ${dp} 個`;document.getElementById('tcwfill').style.width=(dw?lw/dw*100:0)+'%';document.getElementById('tcpfill').style.width=(dp?lp/dp*100:0)+'%';document.getElementById('tcwb').textContent=lw>=dw?'✅':'';document.getElementById('tcpb').textContent=lp>=dp?'✅':'';const tcw=document.getElementById('tc-words'),tcp=document.getElementById('tc-phrases');if(lw>=dw)tcw.classList.add('done-card');else tcw.classList.remove('done-card');if(lp>=dp)tcp.classList.add('done-card');else tcp.classList.remove('done-card');document.getElementById('stW').textContent=state.learned.length;document.getElementById('stP').textContent=state.learnedP.length;document.getElementById('stF').textContent=state.favWords.length+state.favPhrases.length;const rec=document.getElementById('recScroll');rec.innerHTML='';state.todayWords.slice(0,6).forEach(i=>{const w=WORDS[i];if(!w)return;rec.innerHTML+=`<div class="rec-card" onclick="speak('${w.w.replace(/'/g,"\\'")}')"><div class="rc-jp">${w.w}</div><div class="rc-read">${w.r}</div><div class="rc-zh">${w.m}</div></div>`})}
+
+function renderWords(){ensureTodayAssignment();const s=(document.getElementById('wSearch').value||'').toLowerCase();let ws;if(s){ws=WORDS.map((w,i)=>({...w,_i:i})).filter(w=>w.w.includes(s)||w.r.includes(s)||w.m.includes(s))}else{ws=state.todayWords.map(i=>({...WORDS[i],_i:i})).filter(Boolean)}document.getElementById('wListCount').textContent=ws.length+' 個';document.getElementById('wInfo').textContent=s?`搜尋結果 ${ws.length} 個`:`今日指定 ${state.todayWords.length} 個單字`;document.getElementById('wList').innerHTML=ws.map(w=>`<div class="w-card ${state.learned.includes(w._i)?'is-learned':''}" onclick="toggleExpand(this)"><div class="card-top"><div><div class="card-jp">${w.w}</div><div class="card-read">${w.r}</div><div class="card-zh">${w.m}</div><span class="card-pos">${w.pos}</span></div><div class="card-btns"><button class="cbt ${state.favWords.includes(w._i)?'fav-on':''}" onclick="event.stopPropagation();toggleFavWord(${w._i},this)">⭐</button><button class="cbt ${state.learned.includes(w._i)?'learn-on':''}" onclick="event.stopPropagation();toggleLearnWord(${w._i},this)">✅</button><button class="cbt" onclick="event.stopPropagation();speak('${w.w.replace(/'/g,"\\'")}')">🔊</button></div></div><div class="card-ex"><div class="ex-jp">${w.e}</div><div class="ex-zh">${w.ez}</div></div></div>`).join('')}
+function filterWords(){renderWords()}
+function toggleExpand(el){el.classList.toggle('expanded')}
+function toggleFavWord(i,b){const x=state.favWords.indexOf(i);if(x>=0){state.favWords.splice(x,1);b.classList.remove('fav-on')}else{state.favWords.push(i);b.classList.add('fav-on');showToast('⭐ 已加入收藏')}saveState()}
+function toggleLearnWord(i,b){const x=state.learned.indexOf(i);if(x>=0){state.learned.splice(x,1);b.classList.remove('learn-on')}else{state.learned.push(i);b.classList.add('learn-on');showToast('✅ 已標記學會')}saveState()}
+
+function renderPhrases(){ensureTodayAssignment();const s=(document.getElementById('pSearch').value||'').toLowerCase();let ps;if(s){ps=PHRASES.map((p,i)=>({...p,_i:i})).filter(p=>p.p.includes(s)||p.r.includes(s)||p.m.includes(s))}else{ps=state.todayPhrases.map(i=>({...PHRASES[i],_i:i})).filter(Boolean)}document.getElementById('pListCount').textContent=ps.length+' 個';document.getElementById('pInfo').textContent=s?`搜尋結果 ${ps.length} 個`:`今日指定 ${state.todayPhrases.length} 個片語`;document.getElementById('pList').innerHTML=ps.map(p=>`<div class="p-card ${state.learnedP.includes(p._i)?'is-learned':''}" onclick="toggleExpand(this)"><div class="card-top"><div><div class="card-jp">${p.p}</div><div class="card-read">${p.r}</div><div class="card-zh">${p.m}</div></div><div class="card-btns"><button class="cbt ${state.favPhrases.includes(p._i)?'fav-on':''}" onclick="event.stopPropagation();toggleFavPhrase(${p._i},this)">⭐</button><button class="cbt ${state.learnedP.includes(p._i)?'learn-on':''}" onclick="event.stopPropagation();toggleLearnPhrase(${p._i},this)">✅</button><button class="cbt" onclick="event.stopPropagation();speak('${p.p.replace(/'/g,"\\'")}')">🔊</button></div></div><div class="card-ex"><div class="ex-jp">${p.e}</div><div class="ex-zh">${p.ez}</div></div></div>`).join('')}
+function filterPhrases(){renderPhrases()}
+function toggleFavPhrase(i,b){const x=state.favPhrases.indexOf(i);if(x>=0){state.favPhrases.splice(x,1);b.classList.remove('fav-on')}else{state.favPhrases.push(i);b.classList.add('fav-on');showToast('⭐ 已加入收藏')}saveState()}
+function toggleLearnPhrase(i,b){const x=state.learnedP.indexOf(i);if(x>=0){state.learnedP.splice(x,1);b.classList.remove('learn-on')}else{state.learnedP.push(i);b.classList.add('learn-on');showToast('✅ 已標記學會')}saveState()}
+
+let flipMode='words',flipIdx=0,flipCards=[];
+function setFlipMode(m){flipMode=m;document.querySelectorAll('.ftab').forEach((t,i)=>t.classList.toggle('active',i===(m==='words'?0:1)));initFlip()}
+function initFlip(){ensureTodayAssignment();flipCards=flipMode==='words'?[...state.todayWords]:[...state.todayPhrases];flipIdx=0;document.getElementById('flipEnd').style.display='none';document.getElementById('flipRate').style.display='grid';renderFlipCard()}
+function renderFlipCard(){if(flipIdx>=flipCards.length){document.getElementById('flipEnd').style.display='block';document.getElementById('flipRate').style.display='none';document.getElementById('flipInner').parentElement.style.display='none';confetti();return}document.getElementById('flipInner').parentElement.style.display='block';document.getElementById('flipInner').classList.remove('flipped');const t=flipCards.length;document.getElementById('fpbf').style.width=(flipIdx/t*100)+'%';document.getElementById('fpc').textContent=(flipIdx+1)+'/'+t;if(flipMode==='words'){const w=WORDS[flipCards[flipIdx]];if(!w)return;document.getElementById('flipF').innerHTML=`<div class="f-hint">這個日文怎麼說？</div><div class="f-zh">${w.m}</div><div class="f-pos">${w.pos}</div>`;document.getElementById('flipB').innerHTML=`<div class="f-jp">${w.w}</div><div class="f-read">${w.r}</div><div class="f-pos">${w.pos}</div><div class="f-ex">${w.e}</div><button class="f-speak-btn" onclick="event.stopPropagation();speak('${w.w.replace(/'/g,"\\'")}')">🔊 播放發音</button>`}else{const p=PHRASES[flipCards[flipIdx]];if(!p)return;document.getElementById('flipF').innerHTML=`<div class="f-hint">這個日文怎麼說？</div><div class="f-zh">${p.m}</div>`;document.getElementById('flipB').innerHTML=`<div class="f-jp">${p.p}</div><div class="f-read">${p.r}</div><div class="f-ex">${p.e}</div><button class="f-speak-btn" onclick="event.stopPropagation();speak('${p.p.replace(/'/g,"\\'")}')">🔊 播放發音</button>`}}
+function toggleFlip(){const inner=document.getElementById('flipInner');inner.classList.toggle('flipped');if(inner.classList.contains('flipped')&&settings.autoSpeak){const item=flipMode==='words'?WORDS[flipCards[flipIdx]]:PHRASES[flipCards[flipIdx]];if(item)speak(item.w||item.p)}}
+function rateFlip(r){const idx=flipCards[flipIdx];if(flipMode==='words'&&!state.learned.includes(idx))state.learned.push(idx);else if(flipMode==='phrases'&&!state.learnedP.includes(idx))state.learnedP.push(idx);state.reviewCount++;saveState();flipIdx++;renderFlipCard()}
+function shuffleFlip(){for(let i=flipCards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[flipCards[i],flipCards[j]]=[flipCards[j],flipCards[i]]}flipIdx=0;document.getElementById('flipEnd').style.display='none';document.getElementById('flipRate').style.display='grid';renderFlipCard();showToast('🔀 已重新洗牌')}
+
+let tripleMode='jp2zh',tripleIdx=0,tripleCorrect=0,tripleQuestions=[],tripleAnswered=false;
+function setTripleMode(m){tripleMode=m;document.querySelectorAll('.tmt').forEach((t,i)=>t.classList.toggle('active',i===(m==='jp2zh'?0:1)));initTriple()}
+function initTriple(){ensureTodayAssignment();tripleIdx=0;tripleCorrect=0;tripleAnswered=false;const pool=[...state.todayWords];while(pool.length<20){const r=Math.floor(Math.random()*WORDS.length);if(!pool.includes(r))pool.push(r)}for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}tripleQuestions=pool.slice(0,20);document.getElementById('tripleResult').style.display='none';document.getElementById('tripleArea').style.display='block';document.getElementById('tripleScore').textContent='0/0';renderTriple()}
+function renderTriple(){if(tripleIdx>=tripleQuestions.length){showTripleResult();return}tripleAnswered=false;document.getElementById('tripleNext').style.display='none';const t=tripleQuestions.length;document.getElementById('tpbf').style.width=(tripleIdx/t*100)+'%';document.getElementById('tpc').textContent=(tripleIdx+1)+'/'+t;const ci=tripleQuestions[tripleIdx],cw=WORDS[ci],wrongs=[];while(wrongs.length<2){const r=Math.floor(Math.random()*WORDS.length);if(r!==ci&&!wrongs.includes(r))wrongs.push(r)}const opts=[{i:ci,c:true},{i:wrongs[0],c:false},{i:wrongs[1],c:false}];for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}const pr=document.getElementById('triplePrompt');if(tripleMode==='jp2zh'){pr.innerHTML=`<div class="tp-label">這個日文是什麼意思？</div><div class="tp-word" style="font-family:'Noto Sans JP',sans-serif">${cw.w}</div><div class="tp-read">${cw.r}</div><button class="tp-speak" onclick="speak('${cw.w.replace(/'/g,"\\'")}')">🔊 聽發音</button>`}else{pr.innerHTML=`<div class="tp-label">以下哪個是正確的日文？</div><div class="tp-word" style="font-family:'Noto Sans TC',sans-serif">${cw.m}</div>`}document.getElementById('tripleChoices').innerHTML=opts.map(o=>{const w=WORDS[o.i];const lb=tripleMode==='jp2zh'?w.m:`${w.w}（${w.r}）`;return`<button class="triple-btn" data-correct="${o.c}" onclick="answerTriple(this,${o.c})">${lb}</button>`}).join('')}
+function answerTriple(btn,ok){if(tripleAnswered)return;tripleAnswered=true;if(ok){btn.classList.add('correct');tripleCorrect++;showToast('✅ 正確！')}else{btn.classList.add('wrong');document.querySelectorAll('.triple-btn').forEach(b=>{if(b.dataset.correct==='true')b.classList.add('reveal')});showToast('❌ 答錯了')}const idx=tripleQuestions[tripleIdx];if(!state.learned.includes(idx))state.learned.push(idx);state.reviewCount++;saveState();document.getElementById('tripleScore').textContent=tripleCorrect+'/'+(tripleIdx+1);document.getElementById('tripleNext').style.display='block'}
+function nextTriple(){tripleIdx++;renderTriple()}
+function showTripleResult(){document.getElementById('tripleArea').style.display='none';const p=Math.round(tripleCorrect/tripleQuestions.length*100);const e=p>=90?'🎉':p>=70?'👍':p>=50?'💪':'📚';const g=p>=90?'太厲害了！':p>=70?'做得不錯！':p>=50?'繼續加油！':'多多複習！';document.getElementById('tripleResult').style.display='block';document.getElementById('tripleResult').innerHTML=`<div class="tr-emoji">${e}</div><div class="tr-title">${g}</div><div class="tr-score">${p}%</div><div class="tr-sub">答對 ${tripleCorrect} / ${tripleQuestions.length} 題</div><button class="triple-retry" onclick="initTriple()">🔄 再玩一次</button>`;confetti()}
+
+let quizQ=[],quizI=0,quizS=0,quizA=false;
+function toggleQO(el){el.parentElement.querySelectorAll('.qo').forEach(o=>o.classList.remove('active'));el.classList.add('active')}
+function startQuiz(){const type=document.querySelector('#qTypeGrid .qo.active')?.dataset.v||'mc';const cnt=parseInt(document.querySelector('#qCountGrid .qo.active')?.dataset.v||'20');const range=document.querySelector('#qRangeGrid .qo.active')?.dataset.v||'today';let pool=[];if(range==='today')pool=state.todayWords.filter(i=>WORDS[i]);else if(range==='learned')pool=[...state.learned];else if(range==='fav')pool=[...state.favWords];else pool=WORDS.map((_,i)=>i);if(pool.length<4){showToast('⚠️ 單字不足');return}for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}pool=pool.slice(0,cnt);quizQ=pool.map(idx=>{const w=WORDS[idx];const wr=[];while(wr.length<3){const r=Math.floor(Math.random()*WORDS.length);if(r!==idx&&!wr.includes(r))wr.push(r)}return{idx,word:w,type:type==='mc'?'mc':(Math.random()>0.5?'mc':'fill'),wrongs:wr}});quizI=0;quizS=0;quizA=false;document.getElementById('quizSetup').style.display='none';document.getElementById('quizActive').style.display='block';document.getElementById('quizResult').style.display='none';renderQuizQ()}
+function renderQuizQ(){if(quizI>=quizQ.length){showQuizResult();return}quizA=false;const q=quizQ[quizI],t=quizQ.length;let h=`<div class="qa-prog"><div class="qpb"><div class="qpbf" style="width:${quizI/t*100}%"></div></div><div class="qpn">${quizI+1}/${t}</div><div class="qsc">✅ ${quizS}</div></div>`;if(q.type==='mc'){const d=Math.random()>0.5;if(d){h+=`<div class="q-card"><div class="qlbl">選出正確的中文意思</div><div class="qtext" style="font-family:'Noto Sans JP',sans-serif">${q.word.w}</div><div style="font-size:14px;color:var(--p2);margin-top:4px">${q.word.r}</div><button class="q-speak" onclick="speak('${q.word.w.replace(/'/g,"\\'")}')">🔊 聽發音</button></div>`;const os=[{l:q.word.m,c:true},...q.wrongs.map(i=>({l:WORDS[i].m,c:false}))];for(let i=os.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[os[i],os[j]]=[os[j],os[i]]}h+=`<div class="mc-grid">${os.map(o=>`<div class="mco" onclick="answerQuiz(this,${o.c})" data-correct="${o.c}">${o.l}</div>`).join('')}</div>`}else{h+=`<div class="q-card"><div class="qlbl">選出正確的日文</div><div class="qtext">${q.word.m}</div></div>`;const os=[{l:q.word.w+'（'+q.word.r+'）',c:true},...q.wrongs.map(i=>({l:WORDS[i].w+'（'+WORDS[i].r+'）',c:false}))];for(let i=os.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[os[i],os[j]]=[os[j],os[i]]}h+=`<div class="mc-grid">${os.map(o=>`<div class="mco" style="font-family:'Noto Sans JP',sans-serif" onclick="answerQuiz(this,${o.c})" data-correct="${o.c}">${o.l}</div>`).join('')}</div>`}}else{h+=`<div class="q-card"><div class="qlbl">請輸入日文</div><div class="qtext">${q.word.m}（${q.word.pos}）</div></div><input class="fill-in" id="fillInput" placeholder="輸入平假名或漢字..." autocomplete="off"><button class="confirm-btn" onclick="checkFill()">確認答案</button>`}h+=`<div class="feedback" id="qFeedback"></div><button class="next-btn" id="qNext" onclick="nextQuizQ()">下一題 →</button>`;document.getElementById('quizActive').innerHTML=h}
+function answerQuiz(el,ok){if(quizA)return;quizA=true;const fb=document.getElementById('qFeedback');if(ok){el.classList.add('correct');quizS++;fb.className='feedback correct';fb.textContent='✅ 正確！'}else{el.classList.add('wrong');document.querySelectorAll('.mco').forEach(o=>{if(o.dataset.correct==='true')o.classList.add('reveal')});fb.className='feedback wrong';fb.textContent='❌ 正確答案：'+quizQ[quizI].word.m+'（'+quizQ[quizI].word.w+'）'}fb.style.display='block';document.getElementById('qNext').style.display='block'}
+function checkFill(){if(quizA)return;quizA=true;const inp=document.getElementById('fillInput'),v=inp.value.trim(),q=quizQ[quizI],ok=v===q.word.w||v===q.word.r;const fb=document.getElementById('qFeedback');if(ok){inp.classList.add('correct');quizS++;fb.className='feedback correct';fb.textContent='✅ 正確！'}else{inp.classList.add('wrong');fb.className='feedback wrong';fb.textContent='❌ 正確答案：'+q.word.w+'（'+q.word.r+'）'}fb.style.display='block';document.getElementById('qNext').style.display='block'}
+function nextQuizQ(){quizI++;renderQuizQ()}
+function showQuizResult(){document.getElementById('quizActive').style.display='none';const p=Math.round(quizS/quizQ.length*100);const e=p>=90?'🎉':p>=70?'👍':p>=50?'💪':'📚';const g=p>=90?'完璧！すごい！':p>=70?'よくできました！':p>=50?'まあまあ！繼續加油':'もっと頑張って！';document.getElementById('quizResult').style.display='block';document.getElementById('quizResult').innerHTML=`<div class="r-emoji">${e}</div><div class="r-grade">${g}</div><div class="r-score">${p}%</div><div class="r-sub">答對 ${quizS} / ${quizQ.length} 題</div><button class="retry-btn" onclick="resetQuiz()">🔄 再考一次</button>`;state.quizDone=true;saveState();confetti()}
+function resetQuiz(){document.getElementById('quizSetup').style.display='block';document.getElementById('quizActive').style.display='none';document.getElementById('quizResult').style.display='none'}
+
+function renderPlan(){const day=getDayNum(),pct=Math.round(state.learned.length/WORDS.length*100);document.getElementById('planPct').textContent=pct+'%';document.getElementById('planBar').style.width=pct+'%';document.getElementById('psW').textContent=state.learned.length;document.getElementById('psP').textContent=state.learnedP.length;document.getElementById('psD').textContent=state.checkins.length;const today=getTodayStr(),btn=document.getElementById('checkinBtn');if(state.checkins.includes(today)){btn.textContent='✅ 今日已打卡';btn.classList.add('done')}else{btn.textContent='✅ 今日打卡';btn.classList.remove('done')}const phases=[{name:'第一階段：基礎入門',days:'第1-30天',cls:'ph1',weeks:[{t:'第1-2週',d:'基礎問候＋數字時間＋家庭'},{t:'第3-4週',d:'食物飲料＋常用動詞入門'}]},{name:'第二階段：日常應用',days:'第31-60天',cls:'ph2',weeks:[{t:'第5-6週',d:'常用動詞進階＋形容詞'},{t:'第7-8週',d:'地方場所＋交通＋天氣'}]},{name:'第三階段：進階表達',days:'第61-90天',cls:'ph3',weeks:[{t:'第9-10週',d:'生活日常＋副詞助詞'},{t:'第11-13週',d:'描述名詞＋總複習'}]}];document.getElementById('phaseList').innerHTML=phases.map((ph,pi)=>`<div class="phase-block"><div class="phase-hdr ${ph.cls}" onclick="this.nextElementSibling.classList.toggle('open')"><div><div class="ph-name">${ph.name}</div><div class="ph-days">${ph.days}</div></div><span>▼</span></div><div class="phase-body${pi===0?' open':''}">${ph.weeks.map(w=>{const s=day>(pi+1)*30?'done':(day>pi*30?'cur':'fut');return`<div class="wrow"><div class="wdot ${s}">${s==='done'?'✓':''}</div><div class="wcontent"><div class="wt">${w.t}</div><div class="wd">${w.d}</div></div></div>`}).join('')}</div></div>`).join('');const grid=document.getElementById('calGrid');grid.innerHTML='';for(let d=1;d<=90;d++){const dt=new Date(state.startDate);dt.setDate(dt.getDate()+d-1);const ds=dt.toISOString().slice(0,10);let cls='cdot';if(state.checkins.includes(ds))cls+=' done';else if(ds===today)cls+=' today';else if(ds<today)cls+=' missed';grid.innerHTML+=`<div class="${cls}" title="第${d}天"></div>`}}
+function checkin(){const today=getTodayStr();if(state.checkins.includes(today)){showToast('今日已打卡！');return}state.checkins.push(today);const y=new Date();y.setDate(y.getDate()-1);const ys=y.toISOString().slice(0,10);if(state.lastCheckin===ys||state.checkins.length===1)state.streak++;else state.streak=1;state.lastCheckin=today;saveState();confetti();showToast('🎉 打卡成功！連續 '+state.streak+' 天');renderPlan()}
+
+let favTab='words';
+function setFavTab(t){favTab=t;document.querySelectorAll('.fav-tab').forEach((b,i)=>b.classList.toggle('active',i===(t==='words'?0:1)));renderFav()}
+function renderFav(){const list=document.getElementById('favList');if(favTab==='words'){if(!state.favWords.length){list.innerHTML='<div class="fav-empty"><div class="fe-icon">⭐</div><div>還沒有收藏的單字</div></div>';return}list.innerHTML=state.favWords.map(i=>{const w=WORDS[i];if(!w)return'';return`<div class="w-card" onclick="toggleExpand(this)"><div class="card-top"><div><div class="card-jp">${w.w}</div><div class="card-read">${w.r}</div><div class="card-zh">${w.m}</div></div><div class="card-btns"><button class="cbt" onclick="event.stopPropagation();speak('${w.w.replace(/'/g,"\\'")}')">🔊</button></div></div><div class="card-ex"><div class="ex-jp">${w.e}</div><div class="ex-zh">${w.ez}</div></div></div>`}).join('')}else{if(!state.favPhrases.length){list.innerHTML='<div class="fav-empty"><div class="fe-icon">⭐</div><div>還沒有收藏的片語</div></div>';return}list.innerHTML=state.favPhrases.map(i=>{const p=PHRASES[i];if(!p)return'';return`<div class="p-card" onclick="toggleExpand(this)"><div class="card-top"><div><div class="card-jp">${p.p}</div><div class="card-read">${p.r}</div><div class="card-zh">${p.m}</div></div><div class="card-btns"><button class="cbt" onclick="event.stopPropagation();speak('${p.p.replace(/'/g,"\\'")}')">🔊</button></div></div><div class="card-ex"><div class="ex-jp">${p.e}</div><div class="ex-zh">${p.ez}</div></div></div>`}).join('')}}
+
+function renderSettings(){document.getElementById('togAuto').classList.toggle('on',settings.autoSpeak);document.getElementById('togSlow').classList.toggle('on',settings.slowSpeak);document.getElementById('togFurigana').classList.toggle('on',settings.showFurigana);document.getElementById('selDaily').value=settings.dailyWords||10;document.getElementById('selDailyP').value=settings.dailyPhrases||5;const badges=[{icon:'🌱',label:'初學者',cond:state.learned.length>=1},{icon:'📚',label:'50單字',cond:state.learned.length>=50},{icon:'🔥',label:'7天連續',cond:state.streak>=7},{icon:'💯',label:'100單字',cond:state.learned.length>=100},{icon:'🗾',label:'300單字',cond:state.learned.length>=300},{icon:'👑',label:'全部學完',cond:state.learned.length>=WORDS.length},{icon:'🎌',label:'30天',cond:state.checkins.length>=30},{icon:'⭐',label:'收藏家',cond:state.favWords.length>=20}];document.getElementById('badgeGrid').innerHTML=badges.map(b=>`<div class="badge${b.cond?' earned':''}"><div class="bi">${b.icon}</div><div class="bl">${b.label}</div></div>`).join('')}
+function toggleSetting(btn,key){settings[key]=!settings[key];btn.classList.toggle('on');saveSettings()}
+function saveSetting(key,val){settings[key]=isNaN(val)?val:parseInt(val);saveSettings();if(key==='dailyWords'||key==='dailyPhrases'){state.todayDate='';ensureTodayAssignment();showToast('✅ 已更新每日數量')}}
+function confirmReset(){const o=document.createElement('div');o.className='modal-overlay';o.innerHTML=`<div class="modal-box"><h3>⚠️ 確認重置</h3><p>這會刪除所有學習進度、收藏和打卡紀錄，且無法復原。</p><div class="modal-btns"><button class="mb-cancel" onclick="this.closest('.modal-overlay').remove()">取消</button><button class="mb-confirm" onclick="doReset();this.closest('.modal-overlay').remove()">確定重置</button></div></div>`;document.body.appendChild(o)}
+function doReset(){localStorage.removeItem(STATE_KEY);localStorage.removeItem(SETTINGS_KEY);location.reload()}
+
+ensureTodayAssignment();renderHome();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
